@@ -1,31 +1,34 @@
-# Tibetan spelling correction (v11)
+# Tibetan spelling correction
 
-Training and data preparation for Tibetan CSC (`source` → `target`).
+Training and data preparation for Tibetan (`source` → `target`).
 Started from [TiSpell](https://arxiv.org/abs/2505.08037); the dataset and
 training setup here are ours.
 
-Developed by Dharmaduta for the [Buddhist Digital Resource Center](https://www.bdrc.io/)
-(The BDRC Etext Corpus, funded by the Khyentse Foundation).
 
-## Dataset (v11, frozen)
+## Dataset
 
-**92,266 pairs** — 82,037 train / 5,146 val / 5,083 test.
-Test has **3,839 differing** pairs and **1,244 identical** pairs (`source == target`).
+Pairs are built from two sources and combined, then split so pages/documents
+don't leak across train/val/test:
 
 - **Real OCR** — manuscript pages transcribed by annotators. Targets follow the
   page, so they are not always dictionary-correct Tibetan.
-- **Synthetic** — BoCorpus and modern news, corrupted on purpose so the target
-  is known.
+- **Synthetic** — clean source text (e.g. BoCorpus, news) corrupted on purpose
+  so the target is known.
 
-The pair CSVs are **not in this git repo**. Use `../v11_resplit/` or pass
-`--data_path` to a folder with `differing_pairs.csv` and `identical_pairs.csv`.
+Each split contains both **differing** pairs (`source != target`) and
+**identical** pairs (`source == target`, kept so the model learns to leave
+correct text alone). Exact counts vary by dataset version — check the
+dataset's own metadata/README on the Hub for the current split sizes.
+
+The pair CSVs are **not in this git repo**. Pass `--data_path` to a folder
+with `differing_pairs.csv` and `identical_pairs.csv`, or pull the current
+dataset from the Hub.
 
 ## Model
 
 Default training is **semi-mask**: character and syllable heads, logits summed.
-We also tried a copy gate; on the same 3,839-row test it was worse
-(correction F1 **0.521** semi-mask vs **0.485** copy-gate). Use `--copy_gate`
-only if you want that ablation.
+We also tried a copy gate; on our test set it scored lower on correction F1
+than semi-mask. Use `--copy_gate` only if you want to reproduce that ablation.
 
 ## Layout
 
@@ -35,7 +38,8 @@ model/tispell_roberta.py
 dataloader/ocr_pairs.py
 
 scripts/prepare_tispell_data/   # annotator pages → pair CSVs
-scripts/data_prep/              # synthetic corrupt + merge + split → v11
+scripts/data_prep/              # synthetic corrupt + merge + split
+scripts/eval/                   # scoring scripts (CSC edit-level F1, sentence-level F1)
 ```
 
 ## Data preparation
@@ -64,7 +68,7 @@ python3 scripts/data_prep/merge_real_v2.py \
 
 # 4. Split (group by document so pages do not leak across train/test)
 python3 scripts/data_prep/split_dataset_v3.py \
-  --input combined_all.csv --outdir v11_pairs
+  --input combined_all.csv --outdir pairs_out
 ```
 
 ## Train
@@ -74,9 +78,26 @@ python3 scripts/data_prep/split_dataset_v3.py \
 pip install -r requirements.txt
 
 python3 train.py \
-  --data_path ../v11_resplit \
+  --data_path ../pairs_out \
   --model_name openpecha/tibetan_RoBERTa_S_e3
 ```
+
+## Evaluation
+
+Two metrics are used, and they are **not interchangeable**:
+
+- **Edit-level correction F1** (`scripts/eval/eval_csc.py`) — scores individual
+  character/syllable positions, giving partial credit for partially-correct
+  sentences. More forgiving; not directly comparable to most published CSC
+  benchmarks.
+- **Sentence-level F1** (`scripts/eval/sentence_level_f1.py`) — SIGHAN-style:
+  a sentence only counts as correct if the *entire* sentence matches exactly,
+  and any wrong edit counts as a false positive. This is the metric
+  comparable to published Chinese CSC and English GEC numbers.
+
+Report both, and always report **real** and **synthetic** slices separately, 
+synthetic performance reflects how well the model has learned the corruption
+generator, not necessarily how well it performs on genuine OCR errors.
 
 ## Upstream
 
