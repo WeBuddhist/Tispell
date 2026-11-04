@@ -14,6 +14,9 @@ This installs only the runtime packages and takes torch unpinned, so you get
 a build that matches your CUDA. Do not install from `requirements.txt`, it is
 the training file and pins `torch==2.4.1+cu118`.
 
+Optional: `pip install -e .[botok]` lets the `--fix-particles` option use Botok to find
+standalone particles. Without it the same rule runs as a plain string match.
+
 ## Python
 
     from tibetan_spellcheck import correct
