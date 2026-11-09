@@ -1,0 +1,24 @@
+[package]
+name = "tibetan-particles"
+version = "0.1.0"
+edition = "2021"
+description = "Replacement-only fixer for wrong Tibetan genitive/agentive particles, using botok-rs. Rust port of the Python package tibetan-particles."
+license = "MIT"
+readme = "README.md"
+
+[lib]
+name = "tibetan_particles"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# botok-rs has no crates.io release yet. Build against a checkout of it:
+#   git clone https://github.com/OpenPecha/botok-rs ../../.deps/botok-rs
+# (switch to a git or crates.io dependency once it is released)
+botok-rs = { path = "../../.deps/botok-rs" }
+regex = "1.10"
+once_cell = "1.19"
+pyo3 = { version = "0.22", features = ["extension-module"], optional = true }
+
+[features]
+# Python bindings (module `tibetan_particles_rs`), built with maturin.
+python = ["pyo3"]
