@@ -19,6 +19,8 @@ dependencies = [
 [project.optional-dependencies]
 demo = ["gradio>=4.44"]
 botok = ["botok"]
+# Rust Botok; needs a Rust toolchain to build (no PyPI wheel yet).
+botok-rs = ["botok-rs @ git+https://github.com/OpenPecha/botok-rs.git"]
 
 [project.scripts]
 tibetan-spellcheck = "tibetan_spellcheck.cli:main"

@@ -14,8 +14,15 @@ This installs only the runtime packages and takes torch unpinned, so you get
 a build that matches your CUDA. Do not install from `requirements.txt`, it is
 the training file and pins `torch==2.4.1+cu118`.
 
-Optional: `pip install -e .[botok]` lets the `--fix-particles` option use Botok to find
-standalone particles. Without it the same rule runs as a plain string match.
+Optional tokenizers for `--fix-particles` (standalone PART tags). Without either,
+the same rule runs as a plain string match:
+
+- `pip install -e .[botok]` — Python [botok](https://github.com/OpenPecha/botok)
+- `pip install -e .[botok-rs]` — Rust [botok-rs](https://github.com/OpenPecha/botok-rs)
+  (needs a Rust toolchain; no PyPI wheel yet)
+
+Default preference when both are installed: `botok-rs`, then Python botok. Override with
+`TISPELL_TOKENIZER=rs|py|none`.
 
 ## Python
 

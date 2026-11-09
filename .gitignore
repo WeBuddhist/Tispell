@@ -3,6 +3,10 @@ weights/
 pretrained_models/
 exports/
 venv/
+.venv-botok-rs/
+.cargo/
+.rustup/
+.deps/
 __pycache__/
 *.pyc
 *.pth
