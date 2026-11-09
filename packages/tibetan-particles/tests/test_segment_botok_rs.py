@@ -5,10 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tibetan_spellcheck import segment  # noqa: E402
-from tibetan_spellcheck.segment import (  # noqa: E402
+from tibetan_particles import segment  # noqa: E402
+from tibetan_particles.segment import (  # noqa: E402
     HAS_BOTOK_RS,
     Tok,
     _byte_to_char_table,

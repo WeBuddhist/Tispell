@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Tibetan spell checker built on BDRC/tibetan-byt5-v12b, with a CLI and a REST API."
 requires-python = ">=3.9"
 dependencies = [
+    "tibetan-particles",
     "torch",
     "transformers",
     "sentencepiece",
@@ -18,9 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 demo = ["gradio>=4.44"]
-botok = ["botok"]
-# Rust Botok; needs a Rust toolchain to build (no PyPI wheel yet).
-botok-rs = ["botok-rs @ git+https://github.com/OpenPecha/botok-rs.git"]
+botok = ["tibetan-particles[botok]"]
+botok-rs = ["tibetan-particles[botok-rs]"]
 
 [project.scripts]
 tibetan-spellcheck = "tibetan_spellcheck.cli:main"

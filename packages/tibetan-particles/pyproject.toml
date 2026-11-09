@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tibetan-particles"
+version = "0.1.0"
+description = "Replacement-only fixer for wrong Tibetan genitive/agentive particles (ཀྱི གྱི གི, ཀྱིས གྱིས གིས). No model, no torch."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+botok = ["botok"]
+# Rust Botok; needs a Rust toolchain to build (no PyPI wheel yet).
+botok-rs = ["botok-rs @ git+https://github.com/OpenPecha/botok-rs.git"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tibetan_particles = ["py.typed"]

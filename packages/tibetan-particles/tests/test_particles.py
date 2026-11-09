@@ -1,4 +1,4 @@
-"""Tests for the genitive/agentive post-processor (tibetan_spellcheck/particles.py).
+"""Tests for the genitive/agentive post-processor (tibetan_particles/particles.py).
 
 Run:  python -m unittest discover -s tests -v     (or: python -m pytest tests)
 
@@ -13,12 +13,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tibetan_spellcheck import particles  # noqa: E402
-from tibetan_spellcheck.particles import (AGENTIVE, GENITIVE, SAFE_WHITELIST,  # noqa: E402
+from tibetan_particles import particles  # noqa: E402
+from tibetan_particles.particles import (AGENTIVE, GENITIVE, SAFE_WHITELIST,  # noqa: E402
                                           fix_genitive_particles, genitive_edits)
-from tibetan_spellcheck.segment import HAS_BOTOK  # noqa: E402
+from tibetan_particles.segment import active_backend  # noqa: E402
 
 # (wrong, expected): one case per final-letter group, plus the agentive forms
 FIXES = [
@@ -46,7 +46,7 @@ CLEAN = [
 
 
 def modes():
-    return (False, True) if HAS_BOTOK else (False,)
+    return (False, True) if active_backend() else (False,)
 
 
 class TestFixes(unittest.TestCase):
@@ -126,7 +126,7 @@ class TestSafety(unittest.TestCase):
                     self.assertEqual(fix_genitive_particles(text, use_botok), text)
 
 
-@unittest.skipUnless(HAS_BOTOK, "botok not installed")
+@unittest.skipUnless(active_backend(), "no botok backend active")
 class TestBotok(unittest.TestCase):
     def test_particle_chains_are_left_alone(self):
         # ནས་ and ཀྱང་ are particles themselves; the regex would swap the genitive after them, Botok does not

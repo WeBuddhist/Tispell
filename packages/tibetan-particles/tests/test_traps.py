@@ -12,10 +12,10 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tibetan_spellcheck.particles import fix_genitive_particles  # noqa: E402
-from tibetan_spellcheck.segment import HAS_BOTOK  # noqa: E402
+from tibetan_particles.particles import fix_genitive_particles  # noqa: E402
+from tibetan_particles.segment import active_backend  # noqa: E402
 
 # (label, input, expected output). expected == input means "must pass untouched".
 TRAPS = [
@@ -47,7 +47,7 @@ TRAPS = [
 
 
 def modes():
-    return (False, True) if HAS_BOTOK else (False,)
+    return (False, True) if active_backend() else (False,)
 
 
 class TestTraps(unittest.TestCase):

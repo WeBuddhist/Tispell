@@ -1,10 +1,9 @@
 import re
 
 import torch
+from tibetan_particles import fix_genitive_particles
 
 from .model import DEVICE, get_model
-from .particles import (GENITIVE_FORM, GENITIVE_RE, SAFE_WHITELIST,  # noqa: F401
-                        fix_genitive_particles)
 
 TSHEG = "\u0f0b"
 

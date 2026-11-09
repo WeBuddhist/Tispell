@@ -5,7 +5,7 @@ to plain string rules. Install Python botok with `pip install -e .[botok]`, or t
 Rust port with `pip install -e .[botok-rs]` (needs a Rust toolchain; no PyPI wheel).
 
 Backend choice (first match wins unless overridden):
-  1. env TISPELL_TOKENIZER = rs | py | none
+  1. env TIBETAN_PARTICLES_TOKENIZER (or the older TISPELL_TOKENIZER) = rs | py | none
   2. else botok_rs if importable
   3. else Python botok if importable
   4. else None (regex fallback)
@@ -69,7 +69,8 @@ def _byte_to_char_table(text: str):
 
 def _resolve_backend():
     """Return 'rs', 'py', or None from env + availability."""
-    raw = os.environ.get("TISPELL_TOKENIZER", "").strip().lower()
+    raw = (os.environ.get("TIBETAN_PARTICLES_TOKENIZER")
+           or os.environ.get("TISPELL_TOKENIZER", "")).strip().lower()
     if raw in ("none", "off", "0", "false"):
         return None
     if raw in ("rs", "botok_rs", "botok-rs", "rust"):

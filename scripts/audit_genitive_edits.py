@@ -22,8 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tibetan_spellcheck.particles import fix_genitive_particles, genitive_edits  # noqa: E402
-from tibetan_spellcheck.segment import HAS_BOTOK  # noqa: E402
+from tibetan_particles import HAS_BOTOK, fix_genitive_particles, genitive_edits  # noqa: E402
 
 STANDARD_PATHS = [
     ROOT.parent / "v11_resplit" / "differing_pairs_reannotated_test.csv",
