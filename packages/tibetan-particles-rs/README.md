@@ -40,5 +40,6 @@ Python package.
 
 `cargo test` runs `tests/rules.rs`: ports of the Python cases (one fix per final-letter group, clean text,
 12 safety sentences, replacement-only, whitelist, shad/space, empty input) in regex mode and, when the dictionary
-is available, in botok-rs mode. `scripts/compare_rust_python.py` runs the Rust and Python implementations on the
+is available, in botok-rs mode. `tests/adversarial.rs` runs the 37 adversarial snippets shared with the Python suite
+(`../tibetan-particles/tests/data/adversarial_cases.tsv`). `scripts/compare_rust_python.py` runs the Rust and Python implementations on the
 same sentences and reports any difference.

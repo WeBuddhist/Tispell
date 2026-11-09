@@ -1,0 +1,38 @@
+# category<TAB>text<TAB>why it is a trap. Every text must come back unchanged from the particle fixer.
+neg_ma	ཨ་མ་ཡིན་པས་ཁྱོད་ཀྱི་གྲོགས་པོ་མ་ཡིན།	ཨ་མ and མ་ཡིན; ཁྱོད་ཀྱི is the correct form after ད
+neg_ma	དུ་མའི་ནང་ནས་ཁྱེད་ཀྱི་བློ་གཏད།	དུ་མ (many) is one word; ཁྱེད་ཀྱི correct
+neg_ma	མ་ཡིན་གྱི་ལས་ཀ་མང་པོ་བྱས།	མ་ཡིན་གྱི: ན takes གྱི, correct
+neg_ma	ཨ་མ་གི་མིང་ལ་རྒྱུན་དུ་འབོད།	one-letter syllable མ never decides the form, so གི after it is left alone
+neg_ma	མ་རིག་པའི་མུན་པ་ཐམས་ཅད་སེལ།	མ་རིག་པ (ignorance), prefix མ་ then a root
+neg_ma	དུ་མ་གྱི་ཚོགས་ལ་མ་ཕྱིན།	དུ་མ་ then གྱི: one-letter མ again
+la_don	སྒོར་འགྲོ་བའི་ལམ་ལ་རྟག་ཏུ་བསྒོམས།	སྒོར ends in ར as a locative; རྟག་ཏུ is whitelisted
+la_don	ཤིན་ཏུ་ལེགས་པའི་ཡུལ་དུ་སོང་ནས་ཆོས་ཀྱི་སྒོ་ཕྱེ།	ཤིན་ཏུ, ཡུལ་དུ, then ཆོས་ཀྱི (ས takes ཀྱི)
+la_don	རབ་ཏུ་བྱུང་བ་ཡིན་ཏེ་ཡུལ་ལ་ཡུལ་གྱི་མི་རྣམས་འཛོམས།	རབ་ཏུ whitelisted; ཡུལ་གྱི correct (ལ takes གྱི)
+la_don	ལྷ་སར་ཕྱིན་པའི་མི་ཚོས་ཁང་པར་དཀར་ཡོལ་བཏགས།	ལྷ་སར and ཁང་པར: ར as la-don
+la_don	ཀུན་ཏུ་བཟང་པོའི་སྨོན་ལམ་ཡོངས་སུ་རྫོགས།	ཀུན་ཏུ and ཡོངས་སུ, both whitelisted
+la_don	ཁྱིམ་ལ་སོང་ནས་ཡུལ་དུ་ཕྱིན།	ལ and དུ as particles are left to the model
+connective	ལས་ཀ་བྱེད་ཅིང་ཡོད་པ་དང་ཁྱོད་ཀྱི་སེམས་བདེ་ཞིང་དགའ།	བྱེད་ཅིང, བདེ་ཞིང; ཁྱོད་ཀྱི correct
+connective	ཞིང་ཁར་སོང་ནས་ཞིང་པའི་ལས་ཀ་བྱས།	ཞིང (field) is a noun
+connective	ཤིང་གི་ཡལ་ག་ལ་བྱ་ཚོགས་འདུག	ཤིང (tree) + གི: ང takes གི, correct
+connective	སེམས་ཅན་གྱི་དོན་དུ་བྱེད་ཅིང་བསྒྲུབས།	ཅན་གྱི: ན takes གྱི, then བྱེད་ཅིང
+compound	མི་མ་ཡིན་པའི་རིགས་ཀྱི་སེམས་ཅན།	མི་མ་ཡིན; རིགས་ཀྱི correct (ས takes ཀྱི)
+compound	ཁང་པ་ཀྱི་ནང་ན་མི་མང་པོ་འདུག	པ is a one-letter syllable, so ཀྱི after it is left alone
+compound	ཁང་པའི་སྒོ་ཁ་ཕྱེ།	ཁང་པ with འི
+compound	སྐྱེ་བོ་དུ་མའི་ཚོགས་ཀྱི་ནང་།	ཚོགས་ཀྱི correct
+compound	མི་གི་ཁང་པ་དང་ཁྱི་གི་ཁང་པ།	མི and ཁྱི end in a vowel sign, which is not in the rule's table
+compound	སྐྱེས་པ་ཀྱི་དོན་དང་མ་གི་དོན།	པ and མ are one-letter syllables
+quote	ཁོང་གིས་དེ་ལྟར་ཞེས་སྨྲས་ཏེ་ཁྱོད་ཀྱི་མིང་ཅི་ཡིན་ཞེས་དྲིས།	ཞེས as a quotation marker; ཁོང་གིས and ཁྱོད་ཀྱི correct
+quote	ཆོས་ཀྱི་རྒྱལ་པོ་ཞེས་བྱ་བ་འདི་མཐོང་།	ཞེས་བྱ་བ
+quote	སློབ་དཔོན་གྱིས་ཅེས་གསུངས་སོ།	སློབ་དཔོན་གྱིས: ན takes གྱིས, then ཅེས
+quote	ཞེས་པ་འདི་ནི་ཡིག་གི་ནང་ཚན་ཡིན།	ཞེས་པ; ཡིག་གི correct
+quote	ཅེས་བརྗོད་པ་ལས་ཀྱིས་གཟིགས།	ཅེས; ལས་ཀྱིས correct
+sgra_bsdus	སངས་རྒྱས་ཀྱི་བསྟན་པའི་སྙིང་པོ་ནི་བྱང་ཆུབ་སེམས་ཀྱི་ཡིན།	བསྟན་པའི; both ཀྱི after ས are correct
+sgra_bsdus	བླ་མའི་གསུང་ཡིན་པའི་ཕྱིར།	བླ་མའི and ཡིན་པའི
+sgra_bsdus	དགེ་བའི་རྩ་བ་ལ་རང་གི་ལས་ཀྱིས་འབད།	དགེ་བའི; རང་གི and ལས་ཀྱིས correct
+sgra_bsdus	ཐུབ་པའི་བསྟན་པ་རིན་པོ་ཆེ་ཡུན་རིང་དུ་གནས།	ཐུབ་པའི; བསྟན་པ
+sgra_bsdus	དཔལ་ལྡན་བླ་མའི་ཞབས་ཀྱི་པདྨོ་ལ་གུས་པས་འདུད།	བླ་མའི; ཞབས་ཀྱི correct (བ takes ཀྱི)
+mantra	ཨོཾ་ཨཱཿཧཱུྃ་བཛྲ་གུ་རུ་པདྨ་སིདྡྷི་ཧཱུྃ།	Vajra Guru mantra
+mantra	ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ།	contains མ་
+mantra	ཨོཾ་བཛྲ་པཱ་ཎི་ཧཱུྃ་ཕཊ།	Sanskrit syllables only
+mantra	ན་མོ་རཏྣ་ཏྲ་ཡཱ་ཡ།	Sanskrit syllables only
+mantra	ཧཱུྃ་ཀྱི་སྔགས་དང་ཨོཾ་གི་སྔགས།	mantra seed syllables before a genitive-looking syllable
