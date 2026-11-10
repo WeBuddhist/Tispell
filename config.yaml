@@ -1,0 +1,21 @@
+# Settings for tibetan-spellcheck. Point to this file with:
+#   export TIBETAN_SPELLCHECK_CONFIG=/path/to/config.yaml
+# or: tibetan-spellcheck input.txt --config config.yaml
+# Every value below is the built-in default, so an unmodified file changes nothing.
+# A function argument or a command-line flag overrides the file.
+
+# generation
+num_beams: 3
+repetition_penalty: 1.1
+early_stopping: true
+max_new_tokens_ratio: 1.5     # output cap = this x the piece's UTF-8 bytes
+
+# chunking and batching
+max_chunk_chars: 160          # pieces longer than this are cut at a tsheg
+batch_size: 32
+
+# steps
+normalize_output: true        # step 3
+fix_particles: false          # step 4: fix wrong genitive / agentive particles
+protect_spans: true           # step 4 skips mantra clauses and bracket quotes
+add_shad_space: false         # step 5

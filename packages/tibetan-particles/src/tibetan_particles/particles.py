@@ -23,6 +23,7 @@ the particle. Without Botok, the same rule runs as a regex.
 import re
 from collections import namedtuple
 
+from .protect import protected_spans
 from .segment import HAS_BOTOK, tokenize
 
 TSHEG = "་"
@@ -42,6 +43,7 @@ AGENTIVE = {"ཀྱིས", "གྱིས", "གིས"}
 GENITIVE_RE = re.compile(r"([^་།\s]+([གངསདབནམརལ]))་(ཀྱི|གྱི|གི)(ས?)(?=[་།\s]|$)")
 
 Edit = namedtuple("Edit", "start end found expected")
+Report = namedtuple("Report", "text applied skipped")
 
 
 def _protected_spans(text):
@@ -104,3 +106,19 @@ def fix_genitive_particles(text, use_botok=None):
     for e in sorted(genitive_edits(text, use_botok), key=lambda e: -e.start):
         text = text[:e.start] + e.expected + text[e.end:]
     return text
+
+
+def fix_with_report(text, use_botok=None, protect=False):
+    """Like fix_genitive_particles, but says what it did: Report(text, applied, skipped).
+
+    applied: the Edit swaps made. Offsets are into the input `text`.
+    skipped: swaps the rule wanted but did not make because they fall inside a protected
+             span (mantra clause or bracket quote, see protect.py). Empty unless protect=True.
+    With protect=False the returned text is identical to fix_genitive_particles(text)."""
+    edits = genitive_edits(text, use_botok)
+    spans = [(s.start, s.end) for s in protected_spans(text)] if protect and edits else []
+    applied = [e for e in edits if not _overlaps(e.start, e.end, spans)]
+    skipped = [e for e in edits if e not in applied]
+    for e in sorted(applied, key=lambda e: -e.start):
+        text = text[:e.start] + e.expected + text[e.end:]
+    return Report(text, applied, skipped)

@@ -39,6 +39,20 @@ Guarantees, each covered by a test:
 
 `use_botok=None` (default) uses Botok when available, `True` requires it, `False` forces the string rule.
 
+### Reporting and protected spans
+
+    from tibetan_particles import fix_with_report, protected_spans
+
+    r = fix_with_report(text, protect=True)   # Report(text, applied, skipped)
+    protected_spans(text)                      # [Span(start, end, kind)], kind is "mantra" or "quote"
+
+`fix_with_report` returns the fixed text, the swaps it made (`applied`) and the swaps it skipped because they fall
+in a protected span (`skipped`). A protected span is a clause between shads that is Sanskrit transliteration (at least
+two syllables with a mark only Sanskrit uses, or one that opens with ཨོཾ) or text between a matching pair of quotation
+marks. This is deliberately conservative. Quotation marked only with ཞེས / ཅེས, with no bracket, is not detected.
+With `protect=False` (the default) the output equals `fix_genitive_particles`. The Rust crate does not implement span
+protection; the filter works on the edits either implementation returns.
+
 ## Tokenizer backends
 
 With Botok, a token is edited only if Botok tags it `PART` and it directly follows a word token, so a
@@ -63,6 +77,7 @@ string version instead of guessing.
 | `test_botok_pins.py` | regression pins on Python botok's `PART` tags (a tripwire for botok upgrades) |
 | `test_segment_botok_rs.py` | botok-rs byte-to-character offset conversion (skipped when not installed) |
 | `test_adversarial_ambiguities.py` | 46 text snippets in 9 categories (negation མ་, la-don ར ལ དུ ཏུ, connectives ཞིང ཅིང ཤིང, compound words, quotation markers ཅེས ཞེས, པའི contractions, mantras, plus 9 realistic multi-clause sentences in `long_clauses` and `honorific_nominal`, which are regression cases and not traps), kept in `tests/data/adversarial_cases.tsv`. Each must come back unchanged. The Rust crate tests the same file. One documented known false positive is marked `expectedFailure`. |
+| `test_protect.py` | protected spans: a mantra clause and a bracket quote are detected and kept out of the swap, prose outside them is still fixed, `fix_with_report` equals `fix_genitive_particles` when protection is off |
 | `test_package.py` | importing the package loads no torch or transformers; public API names exist |
 
 Optional false-positive check: `TISPELL_CLEAN_CSV=clean.csv` (a CSV with a `target` column) fails if more than

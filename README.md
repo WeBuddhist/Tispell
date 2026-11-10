@@ -75,6 +75,39 @@ then a small normalizer runs: runs of 3 or more repeated syllables become 2,
 and `འཾ` and `འྀ` become `འི`. `add_shad_space` adds one space after a shad
 that is directly followed by text. It is off by default.
 
+## Configuration
+
+The generation and step settings (beam width 3, repetition penalty 1.1, the 160-character piece limit, batch
+size 32, and the on/off switches) live in one place, `tibetan_spellcheck/config.py`. To change them, copy
+[config.yaml](config.yaml) (every value in it is the built-in default) and point to it:
+
+    export TIBETAN_SPELLCHECK_CONFIG=/path/to/config.yaml          # library and REST API
+    tibetan-spellcheck input.txt --config /path/to/config.yaml      # command line
+
+A function argument or a command-line flag overrides the file (`--fix-particles` / `--no-fix-particles`). YAML needs
+`pip install -e .[yaml]`; a `.json` file needs nothing. An unknown or mistyped setting name is rejected with an error.
+`GET /config` shows what the REST server is running with.
+
+## Structured output
+
+`correct_detailed()` (Python), `--json` (CLI) and `"detailed": true` (REST) return the original text, the corrected text,
+the exact character spans that changed, what the particle step did, and metadata, instead of just a string:
+
+    from tibetan_spellcheck import correct_detailed
+    d = correct_detailed(["བོད་གྱི་སྐད།"], fix_particles=True)[0]
+    d["corrected"]                      # the corrected text
+    d["edits"]                          # [{"type": "replace", "start": 4, "end": 7, "original": "...", "corrected": "...",
+                                        #   "corrected_start": 4, "corrected_end": 7}]   offsets into the whole text
+    d["particles"]["triggered"]         # True when step 4 made at least one swap
+    d["particles"]["applied"]           # [{"line": 0, "start": 4, "end": 7, "found": "གྱི", "expected": "ཀྱི"}]
+    d["particles"]["skipped_protected"] # swaps skipped because they sat in a mantra or a bracket quote
+    d["meta"]                           # model, device, tokenizer backend, elapsed_s, lines, failed_lines, chunks, settings
+
+Two coordinate systems are used and are not mixed: `edits` are offsets into the original and the corrected text; the step 4
+`applied` / `skipped_protected` offsets are per line, into that line's text before step 4. A line that fails comes back
+unchanged and is listed in `meta.failed_lines`. `tibetan-spellcheck input.txt --json` writes `input.corrected.json`;
+`--text "..." --json` prints the JSON. The plain output is unchanged.
+
 ## Particle post-processing (optional, off by default)
 
 With `fix_particles=True` (Python and REST) or `--fix-particles` (CLI), the output of the model goes through
@@ -86,6 +119,11 @@ rows and 0.000 overall, which is inside the noise, and on clean text it alters 0
 repeated phrases that break the rule on purpose). The model already writes these particles correctly almost every
 time, so this is a safety net and is experimental. Details and limits are in the
 [package README](packages/tibetan-particles/README.md).
+
+With `protect_spans` on (the default whenever the particle step runs), the step leaves two kinds of text alone: a
+clause between shads that is Sanskrit transliteration (a mantra), and text inside a pair of quotation marks (“…”, «…»,
+「…」, "…"). The model still corrects those blocks; only the particle rule is kept out. Quotation marked only with
+ཞེས / ཅེས, with no bracket, is not detected. Skipped swaps are reported under `particles.skipped_protected`.
 
 Use the rule on its own:
 
@@ -102,6 +140,14 @@ The rule package has its own tests (no model needed):
 
 They cover the swap rule, hand-written safety sentences, Botok tag pins, the botok-rs offset conversion, and a check
 that the package imports without torch. See the package README for what they do not cover.
+
+The pipeline tests need no model or weights (a stand-in model is used). Run them from the repository root with an
+environment that has torch and transformers:
+
+    python -m unittest discover -s tests -t .
+
+They check that the defaults are unchanged, that a function argument beats the config file, the JSON output (the reported spans
+rebuild the corrected text exactly), protected spans, a failing line, and the CLI.
 
 To list what the rule would change on a file of clean text:
 

@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 demo = ["gradio>=4.44"]
+yaml = ["pyyaml"]
 botok = ["tibetan-particles[botok]"]
 botok-rs = ["tibetan-particles[botok-rs]"]
 
