@@ -62,7 +62,7 @@ string version instead of guessing.
 | `test_traps.py` | 12 hand-written sentences, mostly controls that must come out unchanged, plus real mismatches that must be fixed |
 | `test_botok_pins.py` | regression pins on Python botok's `PART` tags (a tripwire for botok upgrades) |
 | `test_segment_botok_rs.py` | botok-rs byte-to-character offset conversion (skipped when not installed) |
-| `test_adversarial_ambiguities.py` | 37 text snippets in 7 categories (negation མ་, la-don ར ལ དུ ཏུ, connectives ཞིང ཅིང ཤིང, compound words, quotation markers ཅེས ཞེས, པའི contractions, mantras), kept in `tests/data/adversarial_cases.tsv`. Each must come back unchanged. The Rust crate tests the same file. One documented known false positive is marked `expectedFailure`. |
+| `test_adversarial_ambiguities.py` | 46 text snippets in 9 categories (negation མ་, la-don ར ལ དུ ཏུ, connectives ཞིང ཅིང ཤིང, compound words, quotation markers ཅེས ཞེས, པའི contractions, mantras, plus 9 realistic multi-clause sentences in `long_clauses` and `honorific_nominal`, which are regression cases and not traps), kept in `tests/data/adversarial_cases.tsv`. Each must come back unchanged. The Rust crate tests the same file. One documented known false positive is marked `expectedFailure`. |
 | `test_package.py` | importing the package loads no torch or transformers; public API names exist |
 
 Optional false-positive check: `TISPELL_CLEAN_CSV=clean.csv` (a CSV with a `target` column) fails if more than
@@ -72,7 +72,7 @@ Optional false-positive check: `TISPELL_CLEAN_CSV=clean.csv` (a CSV with a `targ
 
 - **The adversarial set is mostly a regression guard, not a strong discriminator.** The rule only ever edits six
   particle forms (ཀྱི གྱི གི ཀྱིས གྱིས གིས), so snippets about མ་, ཞིང, ཅེས and so on are safe for almost any rule. A naive
-  rule (no one-letter-syllable check, no whitelist) changes only 2 of the 37, both one-letter-syllable cases. The
+  rule (no one-letter-syllable check, no whitelist) changes only 2 of the original 37 adversarial snippets, both one-letter-syllable cases. The
   harder cases are real text where a correct particle breaks the agreement rule on purpose; the only one we have
   is the repeated phrase `རྐྱེན་ཀྱིས`, kept as a known false positive. More such sentences from a Tibetan reader
   would make the suite stronger.

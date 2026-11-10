@@ -24,7 +24,8 @@ sys.path.insert(0, str(HERE.parent / "src"))
 from tibetan_particles import fix_genitive_particles, genitive_edits  # noqa: E402
 from tibetan_particles.segment import active_backend  # noqa: E402
 
-CATEGORIES = {"neg_ma", "la_don", "connective", "compound", "quote", "sgra_bsdus", "mantra"}
+CATEGORIES = {"neg_ma", "la_don", "connective", "compound", "quote", "sgra_bsdus", "mantra",
+              "long_clauses", "honorific_nominal"}
 
 
 def load_cases():

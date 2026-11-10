@@ -21,15 +21,15 @@ from tibetan_particles.segment import (  # noqa: E402
 class TestBotokRsOffsets(unittest.TestCase):
     def setUp(self):
         reset_tokenizer_cache()
-        self._prev = os.environ.get("TISPELL_TOKENIZER")
-        os.environ["TISPELL_TOKENIZER"] = "rs"
+        self._prev = os.environ.get("TIBETAN_PARTICLES_TOKENIZER")
+        os.environ["TIBETAN_PARTICLES_TOKENIZER"] = "rs"
 
     def tearDown(self):
         reset_tokenizer_cache()
         if self._prev is None:
-            os.environ.pop("TISPELL_TOKENIZER", None)
+            os.environ.pop("TIBETAN_PARTICLES_TOKENIZER", None)
         else:
-            os.environ["TISPELL_TOKENIZER"] = self._prev
+            os.environ["TIBETAN_PARTICLES_TOKENIZER"] = self._prev
 
     def test_byte_to_char_table_on_tibetan(self):
         # Each Tibetan letter is 3 UTF-8 bytes; tsek/shad too.

@@ -20,7 +20,7 @@ from tibetan_particles.segment import active_backend  # noqa: E402
 # (label, input, expected output). expected == input means "must pass untouched".
 TRAPS = [
     ("1  whitelist ཤིན་ཏུ, agentive ཀྱིས after ས (correct)",
-     "སློབ་མ་རྣམས་ཀྱིས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀཀ།", None),
+     "སློབ་མ་རྣམས་ཀྱིས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀླགས།", None),
     ("2  agentive གིས after ང (correct), compound དམིགས་བསྟན",
      "ཁོང་གིས་དམིགས་བསྟན་ལས་ཀ་བྱས།", None),
     ("3  auxiliary བྱེད་ཀྱི་ཡོད, ཀྱི after ད (correct)",

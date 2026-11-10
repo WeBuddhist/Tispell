@@ -36,3 +36,12 @@ mantra	ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ།	contains མ་
 mantra	ཨོཾ་བཛྲ་པཱ་ཎི་ཧཱུྃ་ཕཊ།	Sanskrit syllables only
 mantra	ན་མོ་རཏྣ་ཏྲ་ཡཱ་ཡ།	Sanskrit syllables only
 mantra	ཧཱུྃ་ཀྱི་སྔགས་དང་ཨོཾ་གི་སྔགས།	mantra seed syllables before a genitive-looking syllable
+long_clauses	སྔོན་གྱི་དུས་སུ་ཕ་མ་གཉིས་ཀྱིས་བུ་ཆུང་ལ་བསླབ་བྱ་གནང་ཞིང་། མ་འོངས་པར་སྤྱོད་པ་བཟང་པོ་དགོས་ཞེས་ནན་ཏན་དུ་གསུངས།	realistic regression: ཕ་མ and མ་འོངས་པར with མ་; སྔོན་གྱི and གཉིས་ཀྱིས correct; two clauses
+long_clauses	གངས་ཅན་ལྗོངས་ཀྱི་གནས་མཆོག་ཁག་ཏུ་ཕྱིན་ནས་ཆོས་ཞིབ་ཏུ་སྦྱངས་ཤིང་། མཐར་རང་ཡུལ་དུ་ལོག་སྟེ་གཞུང་ལུགས་འཆད་ཉན་རྒྱ་ཆེར་མཛད།	realistic regression: ཁག་ཏུ, ཞིབ་ཏུ, ཡུལ་དུ, ཆེར; ལྗོངས་ཀྱི correct (ས takes ཀྱི)
+long_clauses	དཔྱིད་ཀྱི་དུས་སུ་ཞིང་ཁར་སོང་ནས་ས་བོན་བཏབ་ཅིང་། ལོ་ཏོག་སྐྱེས་པར་བལྟས་ཏེ་སེམས་དགའ་ཞིང་མགུ་བར་གྱུར།	realistic regression: ཞིང (field) next to བཏབ་ཅིང and དགའ་ཞིང; དཔྱིད་ཀྱི correct (ད takes ཀྱི)
+long_clauses	རི་བོའི་ལྡེབས་སུ་ཡོད་པའི་ཁང་པ་དེའི་སྒོ་ཁར་མི་མང་པོ་འཛོམས་ནས་གྲོས་བསྟུན་བྱས།	realistic regression: several འི contractions, ཁང་པ and མི་མང་པོ
+long_clauses	སློབ་དཔོན་གྱིས་འཇིག་རྟེན་འདི་ནི་མི་རྟག་པ་ཡིན་ཞེས་གསུངས་པ་མ་ཟད། ཐམས་ཅད་སྒྱུ་མ་ལྟ་བུ་རེད་ཅེས་ཀྱང་ཡང་ཡང་གསུངས།	realistic regression: ཞེས and ཅེས་ཀྱང (ཀྱང is a particle); སློབ་དཔོན་གྱིས correct (ན takes གྱིས)
+long_clauses	སྔོན་བྱོན་དམ་པའི་གསུང་རབ་ལས་འཕྲོས་པའི་དོན་ཟབ་མོ་རྣམས་རྟོགས་པར་བྱ་ཕྱིར། གཞུང་འདིར་ཞིབ་འཇུག་ནན་ཏན་བྱེད་དགོས།	realistic regression: དམ་པའི and འཕྲོས་པའི contractions
+honorific_nominal	ཆོས་ཞིབ་འཇུག་བྱེད་མཁན་གྱི་སློབ་མ་ཚོས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀླགས།	realistic regression: nominalizer མཁན then གྱི (ན takes གྱི); verb བཀླགས corrected from བཀཀ
+honorific_nominal	བླ་མ་དམ་པས་གསུང་ཆོས་གནང་བའི་དུས་སུ་དད་ལྡན་མང་པོ་འཚོགས།	realistic regression: དམ་པས is པ plus agentive ས attached; གནང་བའི contraction
+honorific_nominal	སྤྲུལ་སྐུ་རིན་པོ་ཆེས་གསུང་བཤད་ཟབ་མོ་གནང་སྟེ་ཐམས་ཅད་ཡིད་ཆེས་པར་མཛད།	realistic regression: ཆེས is ཆེ plus agentive ས fused into one syllable, so the rule never sees a separate particle

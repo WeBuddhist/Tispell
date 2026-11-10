@@ -30,7 +30,7 @@ const CLEAN: [&str; 8] = [
 
 /// (label, input, expected output); expected == input means "must pass untouched".
 const TRAPS: [(&str, &str, Option<&str>); 12] = [
-    ("1 whitelist ཤིན་ཏུ, agentive ཀྱིས after ས", "སློབ་མ་རྣམས་ཀྱིས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀཀ།", None),
+    ("1 whitelist ཤིན་ཏུ, agentive ཀྱིས after ས", "སློབ་མ་རྣམས་ཀྱིས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀླགས།", None),
     ("2 agentive གིས after ང, compound དམིགས་བསྟན", "ཁོང་གིས་དམིགས་བསྟན་ལས་ཀ་བྱས།", None),
     ("3 auxiliary བྱེད་ཀྱི་ཡོད", "ཁོ་རང་ཚོས་དེ་རིང་ལས་ཀ་བྱེད་ཀྱི་ཡོད།", None),
     ("4 negation མ་ and ཡི་གེ", "ཁོང་གིས་ཡི་གེ་དེ་མ་བྲིས་པར་སློབ་གྲྭར་སོང།", None),
