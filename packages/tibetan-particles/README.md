@@ -43,7 +43,3 @@ fix_with_report(text, protect=True)      # Report(text, applied, skipped)
 
 Without `use_botok=False`, a missing Botok tokenizer raises an error. Offsets in `Edit` are into the text you passed in.
 
-## More
-
-- [Rules](https://github.com/tenzinyonten/TiSpell/blob/particles-and-guards/packages/tibetan-particles/docs/RULES.md): every rule, its table, and what is never changed
-- [Development](https://github.com/tenzinyonten/TiSpell/blob/particles-and-guards/packages/tibetan-particles/docs/DEVELOPMENT.md): tokenizer backends, tests, measured effect
