@@ -28,6 +28,7 @@ class CorrectRequest(BaseModel):
     add_shad_space: Optional[bool] = None
     fix_particles: Optional[bool] = None
     protect_spans: Optional[bool] = None
+    guards: Optional[str] = None            # "off", "balanced" or "strict"
     # true = also return the structured result (changed spans, step 4 edits, metadata)
     detailed: bool = False
 
@@ -51,11 +52,12 @@ def config():
 @app.post("/correct", response_model=CorrectResponse)
 def correct_endpoint(req: CorrectRequest):
     overrides = dict(add_shad_space=req.add_shad_space, fix_particles=req.fix_particles,
-                     protect_spans=req.protect_spans)
+                     protect_spans=req.protect_spans, guards=req.guards)
     with _infer_lock:
         if req.detailed:
             detail = correct_detailed([req.text], **overrides)[0]
             return CorrectResponse(corrected=detail["corrected"], detail=detail)
         corrected = correct([req.text], add_shad_space=req.add_shad_space,
-                            fix_particles=req.fix_particles)[0]
+                            fix_particles=req.fix_particles, protect_spans=req.protect_spans,
+                            guards=req.guards)[0]
     return CorrectResponse(corrected=corrected)

@@ -18,4 +18,12 @@ batch_size: 32
 normalize_output: true        # step 3
 fix_particles: false          # step 4: fix wrong genitive / agentive particles
 protect_spans: true           # step 4 skips mantra clauses and bracket quotes
+particles_backend: auto       # step 4 tokenizer: auto = Botok if installed, else a regex fallback
+                              #                   botok = stop with an error if Botok cannot load
 add_shad_space: false         # step 5
+
+# guards: keep only the model's edits it was confident about (see README, "Guards")
+#   off       every edit is kept (the model as released)
+#   balanced  fewer wrong edits, some real fixes lost
+#   strict    fewest wrong edits, more real fixes lost
+guards: "off"

@@ -33,6 +33,8 @@ class Settings:
     fix_particles: bool = False            # step 4 (off by default)
     protect_spans: bool = True             # step 4 skips mantra clauses and bracket quotes
     add_shad_space: bool = False           # step 5
+    guards: str = "off"                    # off | balanced | strict: reject low-confidence edits
+    particles_backend: str = "auto"        # auto | botok: "botok" fails at once if Botok cannot load
 
     def __post_init__(self):
         for name, kind in (("num_beams", int), ("max_chunk_chars", int), ("batch_size", int),
@@ -44,6 +46,10 @@ class Settings:
                 object.__setattr__(self, name, float(v))
             elif not isinstance(v, kind) or (kind is int and isinstance(v, bool)):
                 raise ValueError(f"{name} must be {kind.__name__}, got {v!r}")
+        if not isinstance(self.guards, str) or self.guards not in ("off", "balanced", "strict"):
+            raise ValueError(f"guards must be 'off', 'balanced' or 'strict', got {self.guards!r}")
+        if self.particles_backend not in ("auto", "botok"):
+            raise ValueError(f"particles_backend must be 'auto' or 'botok', got {self.particles_backend!r}")
         if self.num_beams < 1 or self.max_chunk_chars < 1 or self.batch_size < 1:
             raise ValueError("num_beams, max_chunk_chars and batch_size must be at least 1")
         if self.repetition_penalty <= 0 or self.max_new_tokens_ratio <= 0:
@@ -60,6 +66,9 @@ class Settings:
     def from_dict(cls, data):
         if not isinstance(data, dict):
             raise ValueError("config must be a mapping of setting names to values")
+        data = dict(data)
+        if data.get("guards") is False:        # YAML reads an unquoted `off` as False
+            data["guards"] = "off"
         known = set(cls.__dataclass_fields__)
         unknown = sorted(set(data) - known)
         if unknown:

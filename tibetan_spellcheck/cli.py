@@ -9,7 +9,7 @@ from pathlib import Path
 from tqdm import tqdm
 
 from .config import load_settings
-from .correct import (CHUNKS, correct, correct_detailed, correct_lines_detailed, detail_meta,
+from .correct import (CHUNKS, correct, correct_detailed, correct_lines_detailed, detail_meta, require_particle_backend,
                       resolve_settings)
 from .model import DEVICE, get_model
 from .results import build_detail
@@ -34,6 +34,12 @@ def parse_args(argv=None):
                    help="fix genitive/agentive particles by the preceding letter (experimental)")
     p.add_argument("--protect-spans", action=argparse.BooleanOptionalAction, default=None,
                    help="with --fix-particles, leave mantra clauses and bracket quotes alone")
+    p.add_argument("--guards", choices=("off", "balanced", "strict"), default=None,
+                   help="reject edits the model was not confident about: balanced or strict "
+                        "(default: off, or the config file)")
+    p.add_argument("--particles-backend", choices=("auto", "botok"), default=None,
+                   help="botok: stop with an error if Botok cannot load, instead of using the "
+                        "regex fallback (default: auto, or the config file)")
     p.add_argument("--batch-size", type=int, default=None,
                    help="chunks per generate() call (1 gives the unbatched result)")
     args = p.parse_args(argv)
@@ -47,7 +53,9 @@ def main(argv=None):
     settings = resolve_settings(
         load_settings(args.config) if args.config else None, add_shad_space=args.add_shad_space,
         fix_particles=args.fix_particles, protect_spans=args.protect_spans,
+        guards=args.guards, particles_backend=args.particles_backend,
         batch_size=args.batch_size)
+    require_particle_backend(settings)   # fail before the model loads
     get_model()
 
     if args.text is not None:

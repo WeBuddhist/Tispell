@@ -5,6 +5,8 @@ Two coordinate systems, kept apart on purpose:
   edits            spans in the ORIGINAL text (start, end) and in the CORRECTED text
                    (corrected_start, corrected_end), as 0-based character offsets into the whole
                    text, lines joined by "\\n". These are what the whole pipeline changed.
+  guards.rejected  edits the guard stage put back, per line: offsets into the text the model was
+                   given for that line (after step 1, before steps 3 to 5).
   particles.applied / .skipped_protected
                    step 4's swaps, per line. start and end are character offsets into that
                    line's text as it stood BEFORE step 4 (after steps 2 and 3). A later
@@ -23,6 +25,7 @@ class LineResult:
     chunks: int = 0
     step4_applied: list = field(default_factory=list)   # tibetan_particles.Edit
     step4_skipped: list = field(default_factory=list)
+    guard_rejected: list = field(default_factory=list)   # guards.Edit the guard stage put back
 
 
 def diff_edits(original, corrected, a_offset=0, b_offset=0):
@@ -45,12 +48,14 @@ def _edit_dict(line, e):
 
 def build_detail(line_results, settings, meta):
     """One text (its lines, in order) -> the structured result dict."""
-    edits, applied, skipped, failed = [], [], [], []
+    edits, applied, skipped, failed, rejected = [], [], [], [], []
     a_off = b_off = 0
     for n, r in enumerate(line_results):
         edits += diff_edits(r.original, r.corrected, a_off, b_off)
         applied += [_edit_dict(n, e) for e in r.step4_applied]
         skipped += [_edit_dict(n, e) for e in r.step4_skipped]
+        rejected += [{"line": n, "start": e.start, "end": e.end, "original": e.original,
+                      "model_wanted": e.corrected, "reason": e.reason} for e in r.guard_rejected]
         if r.failed:
             failed.append(n)
         a_off += len(r.original) + 1
@@ -62,8 +67,10 @@ def build_detail(line_results, settings, meta):
         "corrected": corrected,
         "changed": original != corrected,
         "edits": edits,
+        "guards": {"preset": settings.guards, "rejected": rejected},
         "particles": {
             "enabled": settings.fix_particles,
+            "backend": meta.get("particles_backend"),
             "protect_spans": settings.protect_spans,
             "triggered": bool(applied),
             "applied": applied,
