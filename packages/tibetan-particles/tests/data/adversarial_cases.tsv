@@ -45,3 +45,12 @@ long_clauses	སྔོན་བྱོན་དམ་པའི་གསུང་�
 honorific_nominal	ཆོས་ཞིབ་འཇུག་བྱེད་མཁན་གྱི་སློབ་མ་ཚོས་དཔེ་དེབ་དེ་ཤིན་ཏུ་ལེགས་པར་བཀླགས།	realistic regression: nominalizer མཁན then གྱི (ན takes གྱི); verb བཀླགས corrected from བཀཀ
 honorific_nominal	བླ་མ་དམ་པས་གསུང་ཆོས་གནང་བའི་དུས་སུ་དད་ལྡན་མང་པོ་འཚོགས།	realistic regression: དམ་པས is པ plus agentive ས attached; གནང་བའི contraction
 honorific_nominal	སྤྲུལ་སྐུ་རིན་པོ་ཆེས་གསུང་བཤད་ཟབ་མོ་གནང་སྟེ་ཐམས་ཅད་ཡིད་ཆེས་པར་མཛད།	realistic regression: ཆེས is ཆེ plus agentive ས fused into one syllable, so the rule never sees a separate particle
+lexical_lookalike	སྨན་གྱི་ཆིང་གིས་ནད་སེལ།	ཆིང་ is a word; སྨན་གྱི and ཆིང་གིས are both already correct
+lexical_lookalike	ཤིང་གི་སྒོ་དང་ཤིང་གིས་བཟོས་པའི་ཁང་པ།	ཤིང་ (wood) followed by correct གི and གིས
+lexical_lookalike	ནགས་ཚལ་གྱི་ཤིང་རྣམས་གཅོད་བཞིན་འདུག	ཤིང་ as a noun after a correct genitive
+lexical_lookalike	ཤིང་ཤུན་གྱི་སྨན་དེ་ཡག་པོ་འདུག	compound ཤིང་ཤུན (bark) then correct གྱི
+lexical_lookalike	ལྕགས་དང་ཤིང་གི་བར་དུ་གནས་པའི་སྒོ།	ཤིང་ between དང་ and a correct གི
+lexical_lookalike	ཆིང་རིགས་ཀྱི་དྲི་མ་སེལ་བར་བྱེད།	compound ཆིང་རིགས then correct ཀྱི
+lexical_lookalike	སྨན་ཆིང་དང་རྩི་སྨན་གྱི་ཕན་ཡོན།	སྨན་ཆིང་ noun phrase; རྩི་སྨན་གྱི correct
+lexical_lookalike	ཤིང་གི་མེ་ཏོག་དང་འབྲས་བུ་སྨིན།	ཤིང་གི then a coordinate noun phrase
+lexical_lookalike	ཆིང་གི་ཚོང་ཁང་དུ་མི་མང་པོ་འདུག	ཆིང་གི then ཚོང་ཁང and དུ

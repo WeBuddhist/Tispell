@@ -5,7 +5,7 @@ The Rust crate (packages/tibetan-particles-rs/tests/adversarial.rs) reads the sa
 
 Categories: neg_ma (མ་ prefix / nouns), la_don (ར ལ དུ ཏུ), connective (ཞིང ཅིང ཤིང),
 compound (particle-like syllables inside words), quote (ཅེས ཞེས), sgra_bsdus (པའི contractions),
-mantra (Sanskrit transliteration).
+mantra (Sanskrit transliteration), lexical_lookalike (ཆིང་ ཤིང་ words next to correct particles).
 
 Modes: regex fallback always; the active Botok backend (python botok or botok-rs) when one is installed.
 Run with TIBETAN_PARTICLES_TOKENIZER=py and =rs to cover both backends.
@@ -25,7 +25,7 @@ from tibetan_particles import fix_genitive_particles, genitive_edits  # noqa: E4
 from tibetan_particles.segment import active_backend  # noqa: E402
 
 CATEGORIES = {"neg_ma", "la_don", "connective", "compound", "quote", "sgra_bsdus", "mantra",
-              "long_clauses", "honorific_nominal"}
+              "long_clauses", "honorific_nominal", "lexical_lookalike"}
 
 
 def load_cases():

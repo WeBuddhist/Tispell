@@ -24,7 +24,7 @@ fn modes() -> Vec<Option<bool>> {
 fn every_category_is_present() {
     let got: BTreeSet<String> = cases().into_iter().map(|c| c.0).collect();
     let want: BTreeSet<String> =
-        ["neg_ma", "la_don", "connective", "compound", "quote", "sgra_bsdus", "mantra", "long_clauses", "honorific_nominal"].iter().map(|s| s.to_string()).collect();
+        ["neg_ma", "la_don", "connective", "compound", "quote", "sgra_bsdus", "mantra", "long_clauses", "honorific_nominal", "lexical_lookalike"].iter().map(|s| s.to_string()).collect();
     assert_eq!(got, want);
 }
 
