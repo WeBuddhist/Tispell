@@ -23,6 +23,7 @@ returns.
 | `test_particles.py` | wrong forms are swapped (each final-letter group, agentive, and a ཆིང་ word); correct text is unchanged; exact edit offsets; whitelist; never inserts or deletes; shad or space blocks the swap; empty and non-Tibetan input; Botok vs string-rule behaviour; the error when Botok is missing |
 | `test_groups.py` | each rule: wrong forms are swapped, right forms and look-alikes (ཅེས་བྱ་བ་, རྒྱལ་མོ་, ནམ་མཁའ་) are not; `ending`, `question`, `ladon`, `connective` and `converb` refuse to run without Botok; protected spans apply to every rule |
 | `test_traps.py` | 12 hand-written sentences, mostly controls that must come out unchanged, plus real mismatches that must be fixed |
+| `test_cli.py` | the command line: output name, line endings kept, the input never changed, the report file, `--no-protect`, a refusal to overwrite the input |
 | `test_botok_pins.py` | regression pins on Python botok's `PART` tags (a tripwire for botok upgrades) |
 | `test_segment_botok_rs.py` | botok-rs byte-to-character offset conversion (skipped when not installed) |
 | `test_adversarial_ambiguities.py` | 55 snippets in 10 categories from `tests/data/adversarial_cases.tsv`, each of which must come back unchanged under every rule: negation མ་, la-don ར ལ དུ ཏུ, connectives ཞིང ཅིང ཤིང, compound words, quotation markers ཅེས ཞེས, པའི contractions, mantras, ཆིང་ and ཤིང་ look-alikes, and realistic multi-clause and honorific sentences. One documented false positive, the repeated phrase `རྐྱེན་ཀྱིས`, is marked `expectedFailure` |

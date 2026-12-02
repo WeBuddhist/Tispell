@@ -17,6 +17,9 @@ requires-python = ">=3.9"
 license = {text = "MIT"}
 dependencies = ["botok"]
 
+[project.scripts]
+tibetan-particles = "tibetan_particles.cli:main"
+
 [project.urls]
 Source = "https://github.com/tenzinyonten/TiSpell/tree/particles-and-guards/packages/tibetan-particles"
 
