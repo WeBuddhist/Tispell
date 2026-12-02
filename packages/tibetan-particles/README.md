@@ -1,7 +1,7 @@
 # tibetan-particles
 
-Fixes wrong Tibetan particles: genitive and agentive, quote markers, inclusive, ending and question
-particles. It is a rule that runs on text: no model and no torch. It uses
+Fixes wrong Tibetan particles: genitive and agentive, quote markers, inclusive, ending, question, la-don,
+connective and converb particles. It is a rule that runs on text: no model and no torch. It uses
 [Botok](https://github.com/OpenPecha/botok) to tell a particle from a syllable inside a word.
 
 ```python
@@ -38,16 +38,22 @@ The form of a particle is decided by the final letter of the syllable before it.
 | `inclusive` | ཀྱང ཡང | ག → ཀྱང · ང མ → ཡང |
 | `ending` | གོ དོ ནོ བོ མོ རོ ལོ སོ | the form that repeats the letter (ག→གོ, ད→དོ, ན→ནོ, བ→བོ, མ→མོ, ར→རོ, ལ→ལོ, ས→སོ); only the last syllable before a shad |
 | `question` | ནམ (also looks for འམ གམ ཏམ) | ན ས ད → ནམ |
+| `ladon` | དུ ཏུ | ག བ → ཏུ · ང ད ར མ → དུ |
+| `connective` | ཏེ སྟེ (also looks for དེ) | ས ན ར ལ → ཏེ · ང ག བ → སྟེ |
+| `converb` | ཅིང ཤིང | ས → ཤིང · ད ན ག བ → ཅིང |
 
-The tables hold the final letters where at least 95% of the 77,521 corrected lines of the Tibetan spell-check
-corpus use the form. Other letters, syllables after a vowel and one-letter syllables never decide a form.
+The tables hold the final letters where at least 95% of the corrected lines of the Tibetan spell-check corpus use
+the form (for the rules that need Botok, counted over the syllables Botok tags as particles, at least 50 of them per
+letter). Other letters, syllables after a vowel and one-letter syllables never decide a form. The free variants
+ལ and ར (la-don), ཡི and འི (after a vowel) and the particles with one spelling (དང ལས ནི) have nothing to
+enforce, so they are never changed.
 
 Guarantees, each covered by a test:
 
 - **Replacement only.** An existing particle is swapped for another form of itself. A particle is never inserted or
   deleted, and nothing else in the text changes.
 - **Only standalone particles.** A syllable is touched only if Botok tags it as a particle that directly follows a
-  word token, so a syllable inside a longer word (མོ in རྒྱལ་མོ་, ནམ in ནམ་མཁའ་, ཅེས in ཅེས་བྱ་བ་) is left alone.
+  word token, so a syllable inside a longer word (མོ in རྒྱལ་མོ་, ནམ in ནམ་མཁའ་, ཅེས in ཅེས་བྱ་བ་, དེ meaning "that", ཞིང meaning "field") is left alone.
 - **One-letter syllables never decide.** ང་ ག་ མ་ ཨ་ have no suffix, so they are skipped.
 - **Ambiguous particles are left alone** (ལ དུ ཏུ ར, and so on).
 - **Protected words.** Anything overlapping the whitelist (ཤིན་ཏུ, ཀུན་ཏུ, རྟག་ཏུ, ཡོངས་སུ, རབ་ཏུ, མངོན་སུམ) is
@@ -67,8 +73,8 @@ Guarantees, each covered by a test:
 `fix_genitive_particles` and `genitive_edits` are earlier names for `fix_particles` and `particle_edits` and still work.
 
 `use_botok`: `None` or `True` uses Botok and raises an error if no Botok tokenizer is active. `False` runs a plain
-string rule for the `genitive`, `quote` and `inclusive` rules, for a machine without Botok; asking for `ending` or
-`question` with `use_botok=False` raises an error.
+string rule for the `genitive`, `quote` and `inclusive` rules, for a machine without Botok; asking for any of the other
+rules with `use_botok=False` raises an error.
 
 ### Protected spans
 
@@ -105,7 +111,7 @@ returns.
 | File | Checks |
 |---|---|
 | `test_particles.py` | wrong forms are swapped (each final-letter group, agentive, and a ཆིང་ word); correct text is unchanged; exact edit offsets; whitelist; never inserts or deletes; shad or space blocks the swap; empty and non-Tibetan input; Botok vs string-rule behaviour; the error when Botok is missing |
-| `test_groups.py` | each rule: wrong forms are swapped, right forms and look-alikes (ཅེས་བྱ་བ་, རྒྱལ་མོ་, ནམ་མཁའ་) are not; `ending` and `question` refuse to run without Botok; protected spans apply to every rule |
+| `test_groups.py` | each rule: wrong forms are swapped, right forms and look-alikes (ཅེས་བྱ་བ་, རྒྱལ་མོ་, ནམ་མཁའ་) are not; `ending`, `question`, `ladon`, `connective` and `converb` refuse to run without Botok; protected spans apply to every rule |
 | `test_traps.py` | 12 hand-written sentences, mostly controls that must come out unchanged, plus real mismatches that must be fixed |
 | `test_botok_pins.py` | regression pins on Python botok's `PART` tags (a tripwire for botok upgrades) |
 | `test_segment_botok_rs.py` | botok-rs byte-to-character offset conversion (skipped when not installed) |
@@ -128,5 +134,5 @@ On the 3,839 reviewed test sentences of the Tibetan spell-check project, with Py
 - botok-rs and Python botok tag particles differently on 206 of the 3,839 lines (botok-rs adds extra `PART`
   tags such as འོ་ སོ་ ངོ་), but the fixer's output was identical on all 3,839 lines.
 
-On 19,381 corrected lines the other four rules altered at most 0.09% of lines with Botok (quote 9, inclusive 3, ending 1,
-question 0). They are a safety net in the same way.
+On 19,381 corrected lines the other seven rules altered at most 0.09% of lines with Botok (quote 9, inclusive 3, ending 1,
+question 0, ladon 15, connective 18, converb 5). They are a safety net in the same way.

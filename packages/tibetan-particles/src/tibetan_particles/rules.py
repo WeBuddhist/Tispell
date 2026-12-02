@@ -64,6 +64,15 @@ GROUP_SPECS = {g.name: g for g in (
     Group("question", (
         Variant(frozenset({"ནམ", "འམ", "གམ", "ཏམ"}), _by_letters(("ནསད", "ནམ"))),
     ), needs_botok=True),
+    Group("ladon", (                                   # དུ ཏུ; ལ ར are free, སུ is not tagged as a particle
+        Variant(frozenset({"དུ", "ཏུ"}), _by_letters(("གབ", "ཏུ"), ("ངདརམ", "དུ"))),
+    ), needs_botok=True),
+    Group("connective", (
+        Variant(frozenset({"ཏེ", "དེ", "སྟེ"}), _by_letters(("སནརལ", "ཏེ"), ("ངགབ", "སྟེ"))),
+    ), needs_botok=True),
+    Group("converb", (                                 # ཞིང is tagged as a conjunction, so it is never touched
+        Variant(frozenset({"ཅིང", "ཤིང", "ཞིང"}), _by_letters(("ས", "ཤིང"), ("དནགབ", "ཅིང"))),
+    ), needs_botok=True),
 )}
 
 GROUPS = tuple(GROUP_SPECS)                                   # names, in the order they run

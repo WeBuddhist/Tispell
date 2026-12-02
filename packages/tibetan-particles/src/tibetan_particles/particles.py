@@ -8,6 +8,9 @@ are in `rules.py`; this module applies them.
     inclusive  ཀྱང ཡང                          ག -> ཀྱང;  ང མ -> ཡང
     ending     གོ དོ ནོ བོ མོ རོ ལོ སོ          the form that repeats the letter, last syllable before a shad
     question   ནམ (also looks for འམ གམ ཏམ)    ན ས ད -> ནམ
+    ladon      དུ ཏུ                            ག བ -> ཏུ;  ང ད ར མ -> དུ
+    connective ཏེ སྟེ (དེ)                      ས ན ར ལ -> ཏེ;  ང ག བ -> སྟེ
+    converb    ཅིང ཤིང                          ས -> ཤིང;  ད ན ག བ -> ཅིང
 
 Guarantees:
   * Replacement only: an existing particle is swapped, a particle is never inserted or deleted,

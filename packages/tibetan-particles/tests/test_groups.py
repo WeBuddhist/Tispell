@@ -87,6 +87,11 @@ BOTOK_FIXES = [
     ("ending", "ཁོང་བསམ་སོ།", "ཁོང་བསམ་མོ།"),             # མ -> མོ
     ("ending", "ཁོང་འགྱུར་སོ།", "ཁོང་འགྱུར་རོ།"),           # ར -> རོ
     ("ending", "ཁོང་གསལ་སོ།", "ཁོང་གསལ་ལོ།"),             # ལ -> ལོ
+    ("ladon", "ཁོང་ཚིག་དུ་འགྲོ།", "ཁོང་ཚིག་ཏུ་འགྲོ།"),       # ག -> ཏུ
+    ("connective", "བྱས་སྟེ་སོང་།", "བྱས་ཏེ་སོང་།"),          # ས -> ཏེ
+    ("connective", "ཁོང་ཚིག་ཏེ་སོང་།", "ཁོང་ཚིག་སྟེ་སོང་།"),    # ག -> སྟེ
+    ("converb", "ཁོང་ཀློག་ཤིང་བསྡད།", "ཁོང་ཀློག་ཅིང་བསྡད།"),  # ག -> ཅིང
+    ("converb", "ཁོང་གསུངས་ཅིང་བཞུགས།", "ཁོང་གསུངས་ཤིང་བཞུགས།"),  # ས -> ཤིང
     ("question", "ཡོད་འམ།", "ཡོད་ནམ།"),                    # ད -> ནམ
     ("question", "ཡིན་འམ།", "ཡིན་ནམ།"),                    # ན -> ནམ
 ]
@@ -96,6 +101,12 @@ BOTOK_UNCHANGED = [
     ("ending", "རྒྱལ་མོ་དེ་སོང་།"),               # རྒྱལ་མོ་ is a word, not an ending particle
     ("ending", "ཁོང་བསྡད།"),                     # no ending particle
     ("question", "ཡིན་ནམ།"),                    # already right
+    ("ladon", "ཁོང་ཚིག་ཏུ་འགྲོ།"),                # already right
+    ("ladon", "ཡུལ་ལ་འགྲོ།"),                     # ལ is a free la-don, never swapped
+    ("connective", "བྱས་ཏེ་སོང་།"),                # already right
+    ("connective", "ཆོས་དེ་མཐོང་།"),               # དེ here is "that", not a particle
+    ("converb", "ཁོང་ཀློག་ཅིང་བསྡད།"),             # already right
+    ("converb", "ཞིང་ཁ་ནང་དུ།"),                  # ཞིང is "field"
     ("question", "ནམ་མཁའ་ཆེ།"),                 # ནམ་མཁའ་ is a word
     ("question", "ཟ་གམ།"),                       # ག is not in the table
 ]
@@ -104,7 +115,7 @@ BOTOK_UNCHANGED = [
 @unittest.skipUnless(active_backend(), "needs Botok")
 class TestBotokOnlyGroups(unittest.TestCase):
     def test_group_names(self):
-        self.assertEqual(GROUPS_NEED_BOTOK, {"ending", "question"})
+        self.assertEqual(GROUPS_NEED_BOTOK, {"ending", "question", "ladon", "connective", "converb"})
         self.assertTrue(GROUPS_NEED_BOTOK <= set(GROUPS))
 
     def test_wrong_forms_are_swapped(self):
@@ -135,9 +146,13 @@ class TestBotokOnlyGroups(unittest.TestCase):
 # Particles with one spelling, and groups that depend on meaning: no rule touches them.
 UNTOUCHED = [
     "བདག་དང་ཁྱོད།", "ཆོས་དང་དོན།", "འདི་ལས་ལྷག་པ།", "བོད་ལས་སླེབས།", "བདག་ནི་འདིར་ཡོད།", "ལམ་ནི་རིང་པོ།",
-    "ལྷ་ས་ར་ཕྱིན།", "ཕྱོགས་སུ་བལྟས།",                      # la-don
-    "དེ་ནས་འགྲོ།", "བཤད་དེ་སོང་།",                          # connectives
+    "ལྷ་ས་ར་ཕྱིན།", "ཕྱོགས་སུ་བལྟས།",                      # la-don ར སུ
+    "ཁྱིམ་ལ་སོང་།", "ཡུལ་དུ་ཕྱིན།", "ལམ་ཏུ་འགྲོ།",            # la-don ལ དུ ཏུ
+    "དེ་ནས་འགྲོ།", "བཤད་དེ་སོང་།",                          # connective དེ
+    "བཤད་ཏེ་སོང་།",                                         # connective ཏེ after a letter with no rule
+    "ཁོང་འགྲོ་ཞིང་བསྡད།", "ཁོང་ཀློག་ཅིང་བསྡད།", "ཁོང་བསམ་ཤིང་བསྡད།",   # converbs ཞིང ཅིང ཤིང
     "ཤིང་གི་ཡལ་ག་ལ་བྱ་བབས།", "ཞིང་ཁ་ནང་དུ།",                # ཤིང tree, ཞིང field
+    "ཁོང་ཕྱིན་ཡང་མ་གོ།", "ཁོང་ཕྱིན་ཀྱང་མ་གོ།",                # inclusive after ན: both forms are used
     "སློབ་མ་ཡི་དེབ།", "སློབ་མའི་དེབ།",                      # ཡི and འི after a vowel
 ]
 
