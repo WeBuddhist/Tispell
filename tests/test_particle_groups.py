@@ -3,6 +3,7 @@ import unittest
 from unittest import mock
 
 from tests.stub import C, fake_model
+from tibetan_particles import GROUPS
 from tibetan_spellcheck.config import Settings
 
 QUOTE_WRONG = "ཁྱོད་ཀྱི་མིང་ཅི་ཡིན་ཅེས་དྲིས།"      # ན -> ཞེས
@@ -11,7 +12,7 @@ QUOTE_FIXED = "ཁྱོད་ཀྱི་མིང་ཅི་ཡིན་ཞ�
 
 class TestSettings(unittest.TestCase):
     def test_default_is_every_rule(self):
-        self.assertEqual(Settings().particle_groups, ("genitive", "quote", "inclusive", "ending", "question"))
+        self.assertEqual(Settings().particle_groups, tuple(g for g in GROUPS if g != "connective"))
 
     def test_a_list_is_accepted_and_stored_as_a_tuple(self):
         self.assertEqual(Settings(particle_groups=["genitive", "quote"]).particle_groups, ("genitive", "quote"))
@@ -27,7 +28,7 @@ class TestPipeline(unittest.TestCase):
     def test_quote_rule_swaps(self):
         d = C.correct_detailed([QUOTE_WRONG], fix_particles=True)[0]
         self.assertEqual(d["corrected"], QUOTE_FIXED)
-        self.assertEqual(d["particles"]["groups"], ["genitive", "quote", "inclusive", "ending", "question"])
+        self.assertEqual(d["particles"]["groups"], [g for g in GROUPS if g != "connective"])
         # the stub model also breaks ཀྱི on purpose, and the genitive rule puts it back
         self.assertEqual([(e["found"], e["expected"]) for e in d["particles"]["applied"]],
                          [("གྱི", "ཀྱི"), ("ཅེས", "ཞེས")])

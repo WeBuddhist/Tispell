@@ -150,7 +150,7 @@ time, so this is a safety net and is experimental. Details and limits are in the
 [package README](packages/tibetan-particles/README.md).
 
 `particle_groups` (config), `--particle-groups` (CLI) or `particle_groups` (REST) choose which rules step 4 runs; the
-default is all five: `genitive` (with agentive), `quote`, `inclusive`, `ending` and `question`. The rules and their tables
+default is `genitive` (with agentive), `quote`, `inclusive`, `ending`, `question`, `ladon` and `converb`; `connective` is also available. The rules and their tables
 are in the [package README](packages/tibetan-particles/README.md).
 
 `particles_backend` is `botok` by default: the run stops with an error, before the model loads, if Botok cannot be

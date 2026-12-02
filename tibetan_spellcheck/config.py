@@ -15,6 +15,8 @@ import os
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
+from tibetan_particles import GROUPS
+
 ENV_VAR = "TIBETAN_SPELLCHECK_CONFIG"
 
 
@@ -35,7 +37,7 @@ class Settings:
     add_shad_space: bool = False           # step 5
     guards: str = "off"                    # off | balanced | strict: reject low-confidence edits
     particles_backend: str = "botok"       # botok | regex: botok stops the run at once if Botok cannot load
-    particle_groups: tuple = ("genitive", "quote", "inclusive", "ending", "question")   # step 4 rules
+    particle_groups: tuple = tuple(g for g in GROUPS if g != "connective")   # step 4 rules
 
     def __post_init__(self):
         for name, kind in (("num_beams", int), ("max_chunk_chars", int), ("batch_size", int),
@@ -52,7 +54,6 @@ class Settings:
         groups = self.particle_groups
         if isinstance(groups, str) or not isinstance(groups, (list, tuple)):
             raise ValueError(f"particle_groups must be a list of group names, got {groups!r}")
-        from tibetan_particles import GROUPS
         bad = [g for g in groups if g not in GROUPS]
         if bad or not groups:
             raise ValueError(f"particle_groups must be a non-empty list from {list(GROUPS)}, got {list(groups)!r}")

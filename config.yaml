@@ -20,7 +20,7 @@ fix_particles: false          # step 4: fix wrong genitive / agentive particles
 protect_spans: true           # step 4 skips mantra clauses and bracket quotes
 particles_backend: botok      # step 4 tokenizer: botok = stop with an error if Botok cannot load
                               #                   regex = plain string rule (genitive, quote, inclusive only)
-particle_groups: [genitive, quote, inclusive, ending, question]   # step 4 rules
+particle_groups: [genitive, quote, inclusive, ending, question, ladon, converb]   # step 4 rules (connective is also available)
 add_shad_space: false         # step 5
 
 # guards: keep only the model's edits it was confident about (see README, "Guards")

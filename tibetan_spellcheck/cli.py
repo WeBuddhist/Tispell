@@ -41,7 +41,7 @@ def parse_args(argv=None):
                    help="botok stops with an error if Botok cannot load; regex runs the plain string rule "
                         "for the genitive, quote and inclusive rules (default: botok, or the config file)")
     p.add_argument("--particle-groups", nargs="+", default=None, metavar="GROUP",
-                   help="with --fix-particles, which rules to run: genitive quote inclusive ending question "
+                   help="with --fix-particles, which rules to run: genitive quote inclusive ending question ladon connective converb "
                         "(default: all, or the config file)")
     p.add_argument("--batch-size", type=int, default=None,
                    help="chunks per generate() call (1 gives the unbatched result)")
