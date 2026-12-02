@@ -20,7 +20,7 @@ right comes back unchanged.
 
 or from GitHub:
 
-    pip install "git+https://github.com/tenzinyonten/TiSpell.git@particles-and-guards#subdirectory=packages/tibetan-particles"
+    pip install "git+https://github.com/WeBuddhist/Tispell.git@particles-and-guards#subdirectory=packages/tibetan-particles"
 
 or from a checkout, `pip install -e .`. It needs Python 3.9 or later and installs Botok. Botok downloads its
 dictionary data (about 13 MB) the first time it runs.

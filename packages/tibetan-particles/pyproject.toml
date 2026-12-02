@@ -21,7 +21,7 @@ dependencies = ["botok"]
 tibetan-particles = "tibetan_particles.cli:main"
 
 [project.urls]
-Source = "https://github.com/tenzinyonten/TiSpell/tree/particles-and-guards/packages/tibetan-particles"
+Source = "https://github.com/WeBuddhist/Tispell/tree/particles-and-guards/packages/tibetan-particles"
 
 [project.optional-dependencies]
 # Rust Botok; needs a Rust toolchain to build (no PyPI wheel yet).
