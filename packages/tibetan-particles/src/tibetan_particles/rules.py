@@ -41,6 +41,8 @@ def _by_letters(*pairs):
     return {letter: form for letters, form in pairs for letter in letters}
 
 
+_LADON = _by_letters(("གབ", "ཏུ"), ("ངདརམ", "དུ"), ("ས", "སུ"))
+
 GENITIVE_FORM = _by_letters(("གང", "གི"), ("སདབ", "ཀྱི"), ("ནམརལ", "གྱི"))
 GENITIVE = frozenset({"ཀྱི", "གྱི", "གི"})
 AGENTIVE = frozenset({"ཀྱིས", "གྱིས", "གིས"})
@@ -64,8 +66,8 @@ GROUP_SPECS = {g.name: g for g in (
     Group("question", (
         Variant(frozenset({"ནམ", "འམ", "གམ", "ཏམ"}), _by_letters(("ནསད", "ནམ"))),
     ), needs_botok=True),
-    Group("ladon", (                                   # དུ ཏུ; ལ ར are free, སུ is not tagged as a particle
-        Variant(frozenset({"དུ", "ཏུ"}), _by_letters(("གབ", "ཏུ"), ("ངདརམ", "དུ"))),
+    Group("ladon", (                                   # དུ ཏུ become སུ after ས; ལ ར སུ are never rewritten
+        Variant(frozenset({"དུ", "ཏུ"}), _LADON),      # (སུ is also the word "who" and is tagged as an adposition)
     ), needs_botok=True),
     Group("connective", (
         Variant(frozenset({"ཏེ", "དེ", "སྟེ"}), _by_letters(("སནརལ", "ཏེ"), ("ངགབ", "སྟེ"))),

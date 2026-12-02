@@ -38,14 +38,14 @@ The form of a particle is decided by the final letter of the syllable before it.
 | `inclusive` | ཀྱང ཡང | ག → ཀྱང · ང མ → ཡང |
 | `ending` | གོ དོ ནོ བོ མོ རོ ལོ སོ | the form that repeats the letter (ག→གོ, ད→དོ, ན→ནོ, བ→བོ, མ→མོ, ར→རོ, ལ→ལོ, ས→སོ); only the last syllable before a shad |
 | `question` | ནམ (also looks for འམ གམ ཏམ) | ན ས ད → ནམ |
-| `ladon` | དུ ཏུ | ག བ → ཏུ · ང ད ར མ → དུ |
+| `ladon` | དུ ཏུ (and སུ after ས) | ག བ → ཏུ · ང ད ར མ → དུ · ས → སུ |
 | `connective` | ཏེ སྟེ (also looks for དེ) | ས ན ར ལ → ཏེ · ང ག བ → སྟེ |
 | `converb` | ཅིང ཤིང | ས → ཤིང · ད ན ག བ → ཅིང |
 
 The tables hold the final letters where at least 95% of the corrected lines of the Tibetan spell-check corpus use
 the form (for the rules that need Botok, counted over the syllables Botok tags as particles, at least 50 of them per
 letter). Other letters, syllables after a vowel and one-letter syllables never decide a form. The free variants
-ལ and ར (la-don), ཡི and འི (after a vowel) and the particles with one spelling (དང ལས ནི) have nothing to
+ལ ར and an existing སུ (la-don), ཡི and འི (after a vowel) and the particles with one spelling (དང ལས ནི) have nothing to
 enforce, so they are never changed.
 
 Guarantees, each covered by a test:
@@ -135,4 +135,4 @@ On the 3,839 reviewed test sentences of the Tibetan spell-check project, with Py
   tags such as འོ་ སོ་ ངོ་), but the fixer's output was identical on all 3,839 lines.
 
 On 19,381 corrected lines the other seven rules altered at most 0.09% of lines with Botok (quote 9, inclusive 3, ending 1,
-question 0, ladon 15, connective 18, converb 5). They are a safety net in the same way.
+question 0, ladon 17, connective 18, converb 5). They are a safety net in the same way.

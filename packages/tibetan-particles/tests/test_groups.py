@@ -88,6 +88,8 @@ BOTOK_FIXES = [
     ("ending", "ཁོང་འགྱུར་སོ།", "ཁོང་འགྱུར་རོ།"),           # ར -> རོ
     ("ending", "ཁོང་གསལ་སོ།", "ཁོང་གསལ་ལོ།"),             # ལ -> ལོ
     ("ladon", "ཁོང་ཚིག་དུ་འགྲོ།", "ཁོང་ཚིག་ཏུ་འགྲོ།"),       # ག -> ཏུ
+    ("ladon", "ཁོང་ཕྱོགས་དུ་བལྟས།", "ཁོང་ཕྱོགས་སུ་བལྟས།"),    # ས -> སུ
+    ("ladon", "ཁོང་ཕྱོགས་ཏུ་བལྟས།", "ཁོང་ཕྱོགས་སུ་བལྟས།"),    # ས -> སུ
     ("connective", "བྱས་སྟེ་སོང་།", "བྱས་ཏེ་སོང་།"),          # ས -> ཏེ
     ("connective", "ཁོང་ཚིག་ཏེ་སོང་།", "ཁོང་ཚིག་སྟེ་སོང་།"),    # ག -> སྟེ
     ("converb", "ཁོང་ཀློག་ཤིང་བསྡད།", "ཁོང་ཀློག་ཅིང་བསྡད།"),  # ག -> ཅིང
@@ -103,6 +105,11 @@ BOTOK_UNCHANGED = [
     ("question", "ཡིན་ནམ།"),                    # already right
     ("ladon", "ཁོང་ཚིག་ཏུ་འགྲོ།"),                # already right
     ("ladon", "ཡུལ་ལ་འགྲོ།"),                     # ལ is a free la-don, never swapped
+    ("ladon", "ཁོང་ཕྱོགས་སུ་བལྟས།"),               # already right
+    ("ladon", "ཡོངས་སུ་རྫོགས།"),                   # protected word
+    ("ladon", "སུ་ཡིན་ཞེས་དྲིས།"),                  # སུ here is "who"
+    ("ladon", "ཁོང་ཚིག་སུ་འགྲོ།"),                  # an existing སུ is never rewritten
+    ("ladon", "གང་ཟག་སུ་ལའང་འགྲོ།"),                # སུ as "who" after a noun
     ("connective", "བྱས་ཏེ་སོང་།"),                # already right
     ("connective", "ཆོས་དེ་མཐོང་།"),               # དེ here is "that", not a particle
     ("converb", "ཁོང་ཀློག་ཅིང་བསྡད།"),             # already right
