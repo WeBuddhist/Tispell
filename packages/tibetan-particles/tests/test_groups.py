@@ -119,6 +119,21 @@ BOTOK_UNCHANGED = [
 ]
 
 
+# ཞིང is "field" as often as it is the converb, and Botok never tags it as a particle: it is never swapped
+# for ཅིང or ཤིང, whatever letter comes before it.
+ZHING = ["ཁོང་གསུངས་ཞིང་བསྡད།", "ཁོང་བསྡད་ཞིང་བསྡད།", "ཁོང་ཕྱིན་ཞིང་བསྡད།", "ཁོང་ཀློག་ཞིང་བསྡད།",
+         "ཁོང་བསྒྲུབ་ཞིང་བསྡད།", "ཞིང་ཁའི་ལོ་ཏོག་བསྡུས།", "ཞིང་པ་ཁོང་ནི་ཡོད།"]
+
+
+@unittest.skipUnless(active_backend(), "needs Botok")
+class TestZhingIsNeverSwapped(unittest.TestCase):
+    def test_zhing_stays(self):
+        for text in ZHING:
+            with self.subTest(text=text):
+                self.assertEqual(fix_genitive_particles(text, True), text)
+                self.assertEqual(genitive_edits(text, True, groups=["converb"]), [])
+
+
 @unittest.skipUnless(active_backend(), "needs Botok")
 class TestBotokOnlyGroups(unittest.TestCase):
     def test_group_names(self):
