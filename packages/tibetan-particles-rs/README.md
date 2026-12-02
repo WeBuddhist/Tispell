@@ -6,7 +6,7 @@ wrong Tibetan genitive and agentive particles (ཀྱི གྱི གི and �
 or its dictionary is not available. Python bindings are included (`import tibetan_particles_rs`).
 
 The rule, its guarantees and its measured effect are described in the Python package README. This crate
-implements the same rule and the same API. The Python package stays as the reference implementation.
+implements the genitive and agentive rule and the same API for it. The Python package stays as the reference implementation.
 
 ## Build
 

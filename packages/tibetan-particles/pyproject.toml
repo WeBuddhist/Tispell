@@ -4,18 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tibetan-particles"
-version = "0.1.0"
-description = "Replacement-only fixer for wrong Tibetan genitive/agentive particles (ཀྱི གྱི གི, ཀྱིས གྱིས གིས). No model, no torch."
+version = "0.2.0"
+description = "Replacement-only fixer for wrong Tibetan particles: genitive and agentive, quote, inclusive, ending and question. No model, no torch."
 readme = "README.md"
 keywords = ["tibetan", "spelling", "particles", "genitive", "agentive", "post-processing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.9"
-dependencies = []
+license = {text = "MIT"}
+dependencies = ["botok"]
 
 [project.urls]
 Source = "https://github.com/tenzinyonten/TiSpell/tree/particles-and-guards/packages/tibetan-particles"
 
 [project.optional-dependencies]
-botok = ["botok"]
 # Rust Botok; needs a Rust toolchain to build (no PyPI wheel yet).
 botok-rs = ["botok-rs @ git+https://github.com/OpenPecha/botok-rs.git"]
 
