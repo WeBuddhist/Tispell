@@ -12,7 +12,7 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.urls]
-Source = "https://github.com/tenzinyonten/TiSpell/tree/gradio-demo/packages/tibetan-particles"
+Source = "https://github.com/tenzinyonten/TiSpell/tree/particles-and-guards/packages/tibetan-particles"
 
 [project.optional-dependencies]
 botok = ["botok"]
