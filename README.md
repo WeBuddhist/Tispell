@@ -17,6 +17,17 @@ This repository holds two Python packages:
 
 | `tibetan-particles` (Rust) | `packages/tibetan-particles-rs/` | The same rule in Rust, using botok-rs, with Python bindings (`tibetan_particles_rs`). See its [README](packages/tibetan-particles-rs/README.md). |
 
+Other folders:
+
+| Path | What it holds |
+|---|---|
+| `train.py`, `infer.py`, `option.py`, `metrics.py`, `compute_parameter.py`, `f1_curve.py`, `model/`, `dataloader/` | The original TiSpell training and evaluation code (RoBERTa models); they import each other, so run them from the repository root |
+| `app.py` | The Gradio demo |
+| `scripts/` | One-off tools: dataset preparation (`prepare_tispell_data/`), audits, the guard tuning and scoring scripts |
+| `scripts/data_tools/` | Dataset builders and analyses (`build_filtered_set.py`, `datachecker.py`, `noop_baseline.py`, `triage_categories.py`, ...); they read paths relative to the repository root |
+| `analysis/` | Notes and generated reports (`analysis/reports/`) |
+| `tests/` | The tests for `tibetan_spellcheck` |
+
 `tibetan-spellcheck` depends on the Python `tibetan-particles`. The rule package can also be installed and used on its own.
 The Rust crate is a second implementation of the same rule. On 7,678 test sentences (clean and with wrong particles) its
 edits and output were identical to the Python package's, and it ran about 4–5 times faster than Python on the rule

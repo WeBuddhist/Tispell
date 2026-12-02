@@ -10,7 +10,7 @@ CSV lookup: --csv, then $TISPELL_CLEAN_CSV, then the standard test files next to
 
 Usage:
   python scripts/audit_genitive_edits.py
-  python scripts/audit_genitive_edits.py --csv clean.csv --column target --out genitive_audit_report.md
+  python scripts/audit_genitive_edits.py --csv clean.csv --column target --out analysis/reports/genitive_audit_report.md
 """
 import argparse
 import csv
@@ -48,7 +48,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv")
     ap.add_argument("--column", default="target", help="column holding the clean text")
-    ap.add_argument("--out", default=str(ROOT / "genitive_audit_report.md"))
+    ap.add_argument("--out", default=str(ROOT / "analysis" / "reports" / "genitive_audit_report.md"))
     ap.add_argument("--context", type=int, default=14, help="characters of context around a swap")
     ap.add_argument("--no-botok", action="store_true", help="audit the regex fallback instead")
     a = ap.parse_args()
