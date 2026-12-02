@@ -18,8 +18,9 @@ batch_size: 32
 normalize_output: true        # step 3
 fix_particles: false          # step 4: fix wrong genitive / agentive particles
 protect_spans: true           # step 4 skips mantra clauses and bracket quotes
-particles_backend: auto       # step 4 tokenizer: auto = Botok if installed, else a regex fallback
-                              #                   botok = stop with an error if Botok cannot load
+particles_backend: botok      # step 4 tokenizer: botok = stop with an error if Botok cannot load
+                              #                   regex = plain string rule (genitive, quote, inclusive only)
+particle_groups: [genitive, quote, inclusive, ending, question]   # step 4 rules
 add_shad_space: false         # step 5
 
 # guards: keep only the model's edits it was confident about (see README, "Guards")

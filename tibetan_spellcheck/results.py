@@ -71,6 +71,7 @@ def build_detail(line_results, settings, meta):
         "particles": {
             "enabled": settings.fix_particles,
             "backend": meta.get("particles_backend"),
+            "groups": list(settings.particle_groups),
             "protect_spans": settings.protect_spans,
             "triggered": bool(applied),
             "applied": applied,

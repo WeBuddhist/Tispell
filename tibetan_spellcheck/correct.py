@@ -2,7 +2,7 @@ import re
 import time
 
 import torch
-from tibetan_particles import active_backend, fix_with_report, protected_spans
+from tibetan_particles import GROUPS_NEED_BOTOK, active_backend, fix_with_report, protected_spans
 
 from .config import Settings, get_settings
 from .guards import PRESETS, apply_guards
@@ -139,7 +139,9 @@ def particles_backend_name(s):
     """What step 4 will run on: off, botok-py, botok-rs or regex."""
     if not s.fix_particles:
         return "off"
-    return {"py": "botok-py", "rs": "botok-rs"}.get(active_backend(), "regex")
+    if s.particles_backend == "regex":
+        return "regex"
+    return {"py": "botok-py", "rs": "botok-rs"}.get(active_backend(), "none")
 
 
 def require_particle_backend(s):
@@ -147,8 +149,16 @@ def require_particle_backend(s):
     if s.fix_particles and s.particles_backend == "botok" and active_backend() is None:
         raise RuntimeError(
             "particles_backend is 'botok' but no Botok tokenizer is active. Install it "
-            "(pip install -e packages/tibetan-particles[botok]) and check the "
-            "TIBETAN_PARTICLES_TOKENIZER setting, or set particles_backend to 'auto'.")
+            "(pip install -e packages/tibetan-particles) and check the TIBETAN_PARTICLES_TOKENIZER "
+            "setting, or set particles_backend to 'regex' (genitive, quote and inclusive rules only).")
+
+
+def particle_groups_for(s):
+    """The rules step 4 runs: all of particle_groups with Botok, only the ones that can run without it
+    with the regex backend."""
+    if s.particles_backend == "botok":
+        return list(s.particle_groups)
+    return [g for g in s.particle_groups if g not in GROUPS_NEED_BOTOK]
 
 
 def correct_lines_detailed(lines, device=DEVICE, progress=None, settings=None, **overrides):
@@ -199,8 +209,8 @@ def correct_lines_detailed(lines, device=DEVICE, progress=None, settings=None, *
         if s.normalize_output:
             out = normalize(out)
         if s.fix_particles:
-            report = fix_with_report(out, use_botok=True if s.particles_backend == "botok" else None,
-                                     protect=s.protect_spans)
+            report = fix_with_report(out, use_botok=s.particles_backend == "botok",
+                                     protect=s.protect_spans, groups=particle_groups_for(s))
             out, applied, skipped = report.text, report.applied, report.skipped
         if s.add_shad_space:
             out = space_after_shad(out)
@@ -212,25 +222,27 @@ def correct_lines_detailed(lines, device=DEVICE, progress=None, settings=None, *
 
 def correct_lines(lines, device=DEVICE, normalize_output=None, add_shad_space=None,
                   batch_size=None, progress=None, fix_particles=None, settings=None,
-                  guards=None, protect_spans=None):
+                  guards=None, protect_spans=None, particle_groups=None):
     """Correct a list of lines. Returns (results, failed): results[i] is the
     corrected line, or the original line if any of its chunks failed, and
     failed lists those line indexes. Arguments left as None come from the config."""
     detailed, failed = correct_lines_detailed(
         lines, device, progress, settings, normalize_output=normalize_output,
         add_shad_space=add_shad_space, batch_size=batch_size, fix_particles=fix_particles,
-        guards=guards, protect_spans=protect_spans)
+        guards=guards, protect_spans=protect_spans, particle_groups=particle_groups)
     return [r.corrected for r in detailed], failed
 
 
 def correct(texts, device=DEVICE, normalize_output=None, add_shad_space=None,
-            batch_size=None, fix_particles=None, settings=None, guards=None, protect_spans=None):
+            batch_size=None, fix_particles=None, settings=None, guards=None, protect_spans=None,
+            particle_groups=None):
     split = [t.split("\n") for t in texts]
     flat = [line for lines in split for line in lines]
     results, failed = correct_lines(flat, device, normalize_output,
                                     add_shad_space, batch_size,
                                     fix_particles=fix_particles, settings=settings,
-                                    guards=guards, protect_spans=protect_spans)
+                                    guards=guards, protect_spans=protect_spans,
+                                    particle_groups=particle_groups)
     if failed:
         raise RuntimeError(f"{len(failed)} line(s) failed to correct")
     it = iter(results)

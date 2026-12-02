@@ -37,9 +37,12 @@ def parse_args(argv=None):
     p.add_argument("--guards", choices=("off", "balanced", "strict"), default=None,
                    help="reject edits the model was not confident about: balanced or strict "
                         "(default: off, or the config file)")
-    p.add_argument("--particles-backend", choices=("auto", "botok"), default=None,
-                   help="botok: stop with an error if Botok cannot load, instead of using the "
-                        "regex fallback (default: auto, or the config file)")
+    p.add_argument("--particles-backend", choices=("botok", "regex"), default=None,
+                   help="botok stops with an error if Botok cannot load; regex runs the plain string rule "
+                        "for the genitive, quote and inclusive rules (default: botok, or the config file)")
+    p.add_argument("--particle-groups", nargs="+", default=None, metavar="GROUP",
+                   help="with --fix-particles, which rules to run: genitive quote inclusive ending question "
+                        "(default: all, or the config file)")
     p.add_argument("--batch-size", type=int, default=None,
                    help="chunks per generate() call (1 gives the unbatched result)")
     args = p.parse_args(argv)
@@ -53,7 +56,7 @@ def main(argv=None):
     settings = resolve_settings(
         load_settings(args.config) if args.config else None, add_shad_space=args.add_shad_space,
         fix_particles=args.fix_particles, protect_spans=args.protect_spans,
-        guards=args.guards, particles_backend=args.particles_backend,
+        guards=args.guards, particles_backend=args.particles_backend, particle_groups=args.particle_groups,
         batch_size=args.batch_size)
     require_particle_backend(settings)   # fail before the model loads
     get_model()

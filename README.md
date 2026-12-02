@@ -149,10 +149,14 @@ repeated phrases that break the rule on purpose). The model already writes these
 time, so this is a safety net and is experimental. Details and limits are in the
 [package README](packages/tibetan-particles/README.md).
 
-`particles_backend: botok` (config) or `--particles-backend botok` (CLI) makes the run stop with an error, before the
-model loads, if Botok cannot be loaded, instead of using the regex fallback. The default `auto` uses Botok when it is
-installed. Every detailed result and `--json` output records the backend that ran (`off`, `botok-py`, `botok-rs` or
-`regex`) under `particles.backend` and `meta.particles_backend`.
+`particle_groups` (config), `--particle-groups` (CLI) or `particle_groups` (REST) choose which rules step 4 runs; the
+default is all five: `genitive` (with agentive), `quote`, `inclusive`, `ending` and `question`. The rules and their tables
+are in the [package README](packages/tibetan-particles/README.md).
+
+`particles_backend` is `botok` by default: the run stops with an error, before the model loads, if Botok cannot be
+loaded. `regex` runs a plain string rule for the genitive, quote and inclusive rules instead. Every detailed result and
+`--json` output records the backend that ran (`off`, `botok-py`, `botok-rs` or `regex`) under `particles.backend` and
+`meta.particles_backend`.
 
 With `protect_spans` on (the default whenever the particle step runs), the step leaves two kinds of text alone: a
 clause between shads that is Sanskrit transliteration (a mantra), and text inside a pair of quotation marks (“…”, «…»,
@@ -161,8 +165,8 @@ clause between shads that is Sanskrit transliteration (a mantra), and text insid
 
 Use the rule on its own:
 
-    from tibetan_particles import fix_genitive_particles
-    fix_genitive_particles("བོད་གྱི་སྐད་ཡིག།")   # "བོད་ཀྱི་སྐད་ཡིག།"
+    from tibetan_particles import fix_particles
+    fix_particles("བོད་གྱི་སྐད་ཡིག།")   # "བོད་ཀྱི་སྐད་ཡིག།"
 
 ## Tests
 

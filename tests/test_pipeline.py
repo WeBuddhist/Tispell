@@ -81,7 +81,7 @@ class TestDetailedOutput(unittest.TestCase):
         self.assertTrue(d["changed"])
         for key in ("edits", "particles", "meta"):
             self.assertIn(key, d)
-        self.assertEqual({"enabled", "backend", "protect_spans", "triggered", "applied", "skipped_protected"},
+        self.assertEqual({"enabled", "backend", "groups", "protect_spans", "triggered", "applied", "skipped_protected"},
                          set(d["particles"]))
         self.assertEqual({"model", "device", "tokenizer_backend", "particles_backend", "elapsed_s", "lines", "failed_lines",
                           "chunks", "settings"}, set(d["meta"]))
