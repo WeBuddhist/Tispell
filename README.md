@@ -146,12 +146,12 @@ final letter of the previous syllable calls for. It only replaces: it never inse
 Measured on the 3,839 reviewed test sentences with model v12b, it changes correction F1 by +0.002 on real OCR
 rows and 0.000 overall, which is inside the noise, and on clean text it alters 0.31% of sentences (some of them
 repeated phrases that break the rule on purpose). The model already writes these particles correctly almost every
-time, so this is a safety net and is experimental. Details and limits are in the
-[package README](packages/tibetan-particles/README.md).
+time, so this is a safety net and is experimental. Details are in the
+[rules](packages/tibetan-particles/docs/RULES.md) and [development](packages/tibetan-particles/docs/DEVELOPMENT.md) pages of the package.
 
 `particle_groups` (config), `--particle-groups` (CLI) or `particle_groups` (REST) choose which rules step 4 runs; the
 default is `genitive` (with agentive), `quote`, `inclusive`, `ending`, `question`, `ladon` and `converb`; `connective` is also available. The rules and their tables
-are in the [package README](packages/tibetan-particles/README.md).
+are in the [rules page](packages/tibetan-particles/docs/RULES.md).
 
 `particles_backend` is `botok` by default: the run stops with an error, before the model loads, if Botok cannot be
 loaded. `regex` runs a plain string rule for the genitive, quote and inclusive rules instead. Every detailed result and
@@ -177,7 +177,7 @@ The rule package has its own tests (no model needed):
     TIBETAN_PARTICLES_TOKENIZER=none python -m unittest discover -s tests   # string rule only
 
 They cover the swap rule, hand-written safety sentences, Botok tag pins, the botok-rs offset conversion, and a check
-that the package imports without torch. See the package README for what they do not cover.
+that the package imports without torch. The package's [development page](packages/tibetan-particles/docs/DEVELOPMENT.md) lists what each test file checks.
 
 The pipeline tests need no model or weights (a stand-in model is used). Run them from the repository root with an
 environment that has torch and transformers:

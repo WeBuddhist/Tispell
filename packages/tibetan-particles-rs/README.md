@@ -5,7 +5,7 @@ wrong Tibetan genitive and agentive particles (ཀྱི གྱི གི and �
 [botok-rs](https://github.com/OpenPecha/botok-rs) to find particles, and falls back to a regex when botok-rs
 or its dictionary is not available. Python bindings are included (`import tibetan_particles_rs`).
 
-The rule, its guarantees and its measured effect are described in the Python package README. This crate
+The rule, its guarantees and its measured effect are described in the Python package's [rules](../tibetan-particles/docs/RULES.md) and [development](../tibetan-particles/docs/DEVELOPMENT.md) pages. This crate
 implements the genitive and agentive rule and the same API for it. The Python package stays as the reference implementation.
 
 ## Build
