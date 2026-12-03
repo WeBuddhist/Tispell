@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import Dict, FrozenSet, Tuple
 
-SAFE_WHITELIST = frozenset({"ཤིན་ཏུ", "ཀུན་ཏུ", "རྟག་ཏུ", "ཡོངས་སུ", "རབ་ཏུ", "མངོན་སུམ", "རོལ་ཏུ", "མངོན་ཏུ"})
+SAFE_WHITELIST = frozenset({"ཤིན་ཏུ", "ཀུན་ཏུ", "རྟག་ཏུ", "ཡོངས་སུ", "རབ་ཏུ", "མངོན་སུམ", "ཕ་རོལ་ཏུ"})
 
 
 @dataclass(frozen=True)

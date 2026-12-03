@@ -27,7 +27,7 @@ Guarantees, each covered by a test:
   word token, so a syllable inside a longer word (མོ in རྒྱལ་མོ་, ནམ in ནམ་མཁའ་, ཅེས in ཅེས་བྱ་བ་, དེ meaning "that", ཞིང meaning "field") is left alone.
 - **One-letter syllables never decide.** ང་ ག་ མ་ ཨ་ have no suffix, so they are skipped.
 - **Ambiguous particles are left alone** (ལ དུ ཏུ ར, and so on).
-- **Protected words.** Anything overlapping the whitelist (ཤིན་ཏུ, ཀུན་ཏུ, རྟག་ཏུ, ཡོངས་སུ, རབ་ཏུ, མངོན་སུམ, རོལ་ཏུ as in ཕ་རོལ་ཏུ, མངོན་ཏུ) is
+- **Protected words.** Anything overlapping the whitelist (ཤིན་ཏུ, ཀུན་ཏུ, རྟག་ཏུ, ཡོངས་སུ, རབ་ཏུ, མངོན་སུམ, ཕ་རོལ་ཏུ) is
   left alone.
 - **A shad or space before the particle blocks the swap.**
 
