@@ -113,6 +113,8 @@ BOTOK_UNCHANGED = [
     ("ladon", "ཁོང་དོན་དུ་འགྲོ།"),                 # already right
     ("ladon", "ཁོང་ཀུན་ཏུ་འགྲོ།"),                 # protected word
     ("ladon", "ཕ་རོལ་ཏུ་ཕྱིན་པ།"),                  # protected word
+    ("ladon", "ཁོང་ཕྱི་རོལ་ཏུ་འགྲོ།"),               # རོལ་ཏུ is protected
+    ("ladon", "ཁོང་མངོན་ཏུ་བལྟས།"),                 # protected word
     ("converb", "ཁོང་ཕྱིན་ཅིང་བསྡད།"),              # ན has no rule: ཅིང and ཞིང both occur
     ("ladon", "ཁོང་ཚིག་ཏུ་འགྲོ།"),                # already right
     ("ladon", "ཡུལ་ལ་འགྲོ།"),                     # ལ is a free la-don, never swapped
