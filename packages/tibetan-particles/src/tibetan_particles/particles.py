@@ -6,11 +6,11 @@ are in `rules.py`; this module applies them.
     genitive   ཀྱི གྱི གི and ཀྱིས གྱིས གིས    ག ང -> གི;  ད བ ས -> ཀྱི;  ན མ ར ལ -> གྱི
     quote      ཅེས ཞེས                         ག ད -> ཅེས;  ང ན མ ར ས -> ཞེས
     inclusive  ཀྱང ཡང                          ག -> ཀྱང;  ང མ -> ཡང
-    ending     གོ དོ ནོ བོ མོ རོ ལོ སོ          the form that repeats the letter, last syllable before a shad
-    question   ནམ (also looks for འམ གམ ཏམ)    ན ས ད -> ནམ
-    ladon      དུ ཏུ (and སུ after ས)           ག བ -> ཏུ;  ང ད ར མ -> དུ;  ས -> སུ
+    ending     གོ ངོ དོ ནོ བོ མོ རོ ལོ སོ       the form that repeats the letter, last syllable before a shad
+    question   ནམ དམ སམ (also looks for འམ གམ ཏམ)   ན -> ནམ;  ད -> དམ;  ས -> སམ
+    ladon      དུ ཏུ (and སུ after ས)           ག བ -> ཏུ;  ང ད ན ར ལ མ -> དུ;  ས -> སུ
     connective ཏེ སྟེ (དེ)                      ས ན ར ལ -> ཏེ;  ང ག བ -> སྟེ
-    converb    ཅིང ཤིང                          ས -> ཤིང;  ད ན ག བ -> ཅིང
+    converb    ཅིང ཤིང                          ས -> ཤིང;  ད ག བ -> ཅིང
 
 Guarantees:
   * Replacement only: an existing particle is swapped, a particle is never inserted or deleted,

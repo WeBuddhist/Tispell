@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import Dict, FrozenSet, Tuple
 
-SAFE_WHITELIST = frozenset({"ཤིན་ཏུ", "ཀུན་ཏུ", "རྟག་ཏུ", "ཡོངས་སུ", "རབ་ཏུ", "མངོན་སུམ"})
+SAFE_WHITELIST = frozenset({"ཤིན་ཏུ", "ཀུན་ཏུ", "རྟག་ཏུ", "ཡོངས་སུ", "རབ་ཏུ", "མངོན་སུམ", "ཕ་རོལ་ཏུ"})
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ def _by_letters(*pairs):
     return {letter: form for letters, form in pairs for letter in letters}
 
 
-_LADON = _by_letters(("གབ", "ཏུ"), ("ངདརམ", "དུ"), ("ས", "སུ"))
+_LADON = _by_letters(("གབ", "ཏུ"), ("ངདནརལམ", "དུ"), ("ས", "སུ"))
 
 GENITIVE_FORM = _by_letters(("གང", "གི"), ("སདབ", "ཀྱི"), ("ནམརལ", "གྱི"))
 GENITIVE = frozenset({"ཀྱི", "གྱི", "གི"})
@@ -59,12 +59,12 @@ GROUP_SPECS = {g.name: g for g in (
         Variant(frozenset({"ཀྱང", "ཡང"}), _by_letters(("ག", "ཀྱང"), ("ངམ", "ཡང"))),
     )),
     Group("ending", (
-        Variant(frozenset({"གོ", "དོ", "ནོ", "བོ", "མོ", "རོ", "ལོ", "སོ"}),
-                _by_letters(("ག", "གོ"), ("ད", "དོ"), ("ན", "ནོ"), ("བ", "བོ"),
+        Variant(frozenset({"གོ", "ངོ", "དོ", "ནོ", "བོ", "མོ", "རོ", "ལོ", "སོ"}),
+                _by_letters(("ག", "གོ"), ("ང", "ངོ"), ("ད", "དོ"), ("ན", "ནོ"), ("བ", "བོ"),
                             ("མ", "མོ"), ("ར", "རོ"), ("ལ", "ལོ"), ("ས", "སོ"))),
     ), needs_botok=True, clause_final=True),
     Group("question", (
-        Variant(frozenset({"ནམ", "འམ", "གམ", "ཏམ"}), _by_letters(("ནསད", "ནམ"))),
+        Variant(frozenset({"ནམ", "འམ", "གམ", "ཏམ"}), _by_letters(("ན", "ནམ"), ("ད", "དམ"), ("ས", "སམ"))),
     ), needs_botok=True),
     Group("ladon", (                                   # དུ ཏུ become སུ after ས; ལ ར སུ are never rewritten
         Variant(frozenset({"དུ", "ཏུ"}), _LADON),      # (སུ is also the word "who" and is tagged as an adposition)
@@ -72,8 +72,8 @@ GROUP_SPECS = {g.name: g for g in (
     Group("connective", (
         Variant(frozenset({"ཏེ", "དེ", "སྟེ"}), _by_letters(("སནརལ", "ཏེ"), ("ངགབ", "སྟེ"))),
     ), needs_botok=True),
-    Group("converb", (                                 # ཞིང is tagged as a conjunction, so it is never touched
-        Variant(frozenset({"ཅིང", "ཤིང", "ཞིང"}), _by_letters(("ས", "ཤིང"), ("དནགབ", "ཅིང"))),
+    Group("converb", (                                 # ཞིང is tagged as a conjunction, so it is never touched; ན has no rule (ཅིང and ཞིང both occur)
+        Variant(frozenset({"ཅིང", "ཤིང", "ཞིང"}), _by_letters(("ས", "ཤིང"), ("དགབ", "ཅིང"))),
     ), needs_botok=True),
 )}
 

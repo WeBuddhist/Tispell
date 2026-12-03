@@ -45,5 +45,5 @@ On the 3,839 reviewed test sentences of the Tibetan spell-check project, with Py
 - botok-rs and Python botok tag particles differently on 206 of the 3,839 lines (botok-rs adds extra `PART`
   tags such as འོ་ སོ་ ངོ་), but the fixer's output was identical on all 3,839 lines.
 
-On 19,381 corrected lines the other seven rules altered at most 0.09% of lines with Botok (quote 9, inclusive 3, ending 1,
-question 0, ladon 17, connective 18, converb 5). They are a safety net in the same way.
+On 19,381 corrected lines the other seven rules altered at most 0.14% of lines with Botok (quote 9, inclusive 3, ending 2,
+question 0, ladon 27, connective 18, converb 4). They are a safety net in the same way.

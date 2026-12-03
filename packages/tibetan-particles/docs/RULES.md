@@ -7,11 +7,11 @@ The form of a particle is decided by the final letter of the syllable before it.
 | `genitive` | ཀྱི གྱི གི and ཀྱིས གྱིས གིས | ག ང → གི, གིས · ད བ ས → ཀྱི, ཀྱིས · ན མ ར ལ → གྱི, གྱིས |
 | `quote` | ཅེས ཞེས | ག ད → ཅེས · ང ན མ ར ས → ཞེས |
 | `inclusive` | ཀྱང ཡང | ག → ཀྱང · ང མ → ཡང |
-| `ending` | གོ དོ ནོ བོ མོ རོ ལོ སོ | the form that repeats the letter (ག→གོ, ད→དོ, ན→ནོ, བ→བོ, མ→མོ, ར→རོ, ལ→ལོ, ས→སོ); only the last syllable before a shad |
-| `question` | ནམ (also looks for འམ གམ ཏམ) | ན ས ད → ནམ |
-| `ladon` | དུ ཏུ (and སུ after ས) | ག བ → ཏུ · ང ད ར མ → དུ · ས → སུ |
+| `ending` | གོ ངོ དོ ནོ བོ མོ རོ ལོ སོ | the form that repeats the letter (ག→གོ, ང→ངོ, ད→དོ, ན→ནོ, བ→བོ, མ→མོ, ར→རོ, ལ→ལོ, ས→སོ); only the last syllable before a shad |
+| `question` | ནམ དམ སམ (also looks for འམ གམ ཏམ) | ན → ནམ · ད → དམ · ས → སམ |
+| `ladon` | དུ ཏུ (and སུ after ས) | ག བ → ཏུ · ང ད ན ར ལ མ → དུ · ས → སུ |
 | `connective` | ཏེ སྟེ (also looks for དེ) | ས ན ར ལ → ཏེ · ང ག བ → སྟེ |
-| `converb` | ཅིང ཤིང | ས → ཤིང · ད ན ག བ → ཅིང |
+| `converb` | ཅིང ཤིང | ས → ཤིང · ད ག བ → ཅིང (ན has no rule: ཅིང and ཞིང both occur) |
 
 The tables hold the final letters where at least 95% of the corrected lines of the Tibetan spell-check corpus use
 the form (for the rules that need Botok, counted over the syllables Botok tags as particles, at least 50 of them per
@@ -27,7 +27,7 @@ Guarantees, each covered by a test:
   word token, so a syllable inside a longer word (མོ in རྒྱལ་མོ་, ནམ in ནམ་མཁའ་, ཅེས in ཅེས་བྱ་བ་, དེ meaning "that", ཞིང meaning "field") is left alone.
 - **One-letter syllables never decide.** ང་ ག་ མ་ ཨ་ have no suffix, so they are skipped.
 - **Ambiguous particles are left alone** (ལ དུ ཏུ ར, and so on).
-- **Protected words.** Anything overlapping the whitelist (ཤིན་ཏུ, ཀུན་ཏུ, རྟག་ཏུ, ཡོངས་སུ, རབ་ཏུ, མངོན་སུམ) is
+- **Protected words.** Anything overlapping the whitelist (ཤིན་ཏུ, ཀུན་ཏུ, རྟག་ཏུ, ཡོངས་སུ, རབ་ཏུ, མངོན་སུམ, ཕ་རོལ་ཏུ) is
   left alone.
 - **A shad or space before the particle blocks the swap.**
 
