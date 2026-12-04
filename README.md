@@ -22,7 +22,8 @@ Other folders:
 | Path | What it holds |
 |---|---|
 | `train.py`, `infer.py`, `option.py`, `metrics.py`, `compute_parameter.py`, `f1_curve.py`, `model/`, `dataloader/` | The original TiSpell training and evaluation code (RoBERTa models); they import each other, so run them from the repository root |
-| `app.py` | The Gradio demo |
+| `app.py` | The local Gradio demo |
+| `modal_app.py` | The Modal app: a T4, the weight volume, and the hosted page |
 | `scripts/` | One-off tools: dataset preparation (`prepare_tispell_data/`), audits, the guard tuning and scoring scripts |
 | `scripts/data_tools/` | Dataset builders and analyses (`build_filtered_set.py`, `datachecker.py`, `noop_baseline.py`, `triage_categories.py`, ...); they read paths relative to the repository root |
 | `analysis/` | Notes and generated reports (`analysis/reports/`) |
@@ -77,6 +78,51 @@ the summary. A progress bar shows while it runs.
     # {"corrected": "..."}
 
 `GET /health` returns the model id and device. The model loads once at startup.
+
+## Hosted on Modal
+
+`modal_app.py` serves the same checker on a Modal T4 that scales to zero (`min_containers=0`).
+Weights are stored on a Volume named `tispell-weights`, so a later cold start reads them from
+the volume instead of downloading the model again. The container loads them in float16.
+The image pins `transformers==5.17.0`, the version that saved this checkpoint.
+One container runs at a time. It stays up for 60 seconds after the last request, and that
+idle time is billed. A request over 30,000 characters is rejected. The page is at `/ui`.
+`POST /correct` requires a bearer token. Prices are on <https://modal.com/pricing>.
+
+Install the Modal client once (`pip install modal`) and log in once (`modal setup`) if you have not.
+
+Create the secret. `HF_TOKEN` must be able to read the private model `BDRC/tibetan-byt5-v12b`.
+`TISPELL_API_TOKEN` is the bearer token. Pick a long random value, for example the output of
+`openssl rand -hex 32`.
+
+    modal secret create tispell HF_TOKEN=<huggingface-token> TISPELL_API_TOKEN=<bearer-token>
+
+Create the volume:
+
+    modal volume create tispell-weights
+
+On 4 December 2026, [Modal's pricing page](https://modal.com/pricing) listed a T4 at $0.000150/s
+($0.54/hour), CPU at $0.0000131 per core per second, and memory at $0.00000222 per GiB per second.
+This app reserves 2 CPU cores and 10 GiB, so a running container is about $0.000198/s
+($0.71/hour, about ₹66/hour at ₹93.04 per dollar). The image build below is CPU time, not a GPU.
+The first request after deploy starts the T4. The container then stays up for 60 seconds.
+One cold request is on the order of a few rupees if startup is about a minute.
+
+Deploy. This builds the image. It does not start a GPU.
+
+    modal deploy modal_app.py
+
+The command prints a base URL. The first request to that URL starts a T4 and loads the weights.
+
+    curl -sS "$URL/health"
+    curl -sS -X POST "$URL/correct" \
+         -H "Authorization: Bearer $TISPELL_API_TOKEN" \
+         -H 'Content-Type: application/json' \
+         -d '{"text":"བོད་གྱི་སྐད་ཡིག།","fix_particles":true,"guards":"off","add_shad_space":false}'
+
+The JSON is the structured result (`original`, `corrected`, `edits`, `guards`, `particles`, `meta`)
+plus `latency_ms`, `device` and `cold`. `latency_ms` is the correction only.
+Open `$URL/ui` in a browser for the page.
 
 ## What correct() does
 
