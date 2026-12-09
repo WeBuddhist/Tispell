@@ -23,7 +23,8 @@ from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, Float,
-                        ForeignKey, Integer, String, Text, func)
+                        ForeignKey, Integer, String, Text, UniqueConstraint,
+                        func)
 from sqlalchemy.orm import (DeclarativeBase, Mapped, mapped_column,
                             relationship)
 
@@ -159,8 +160,20 @@ class Review(Base):
 
 
 class Claim(Base):
-    """A reviewer's claim over a document (self-serve pool; later ticket)."""
+    """A reviewer's claim over a WHOLE document (self-serve pool).
+
+    A document is held by at most one reviewer at a time — enforced by the
+    unique constraint on ``document_id`` — so there is never more than one live
+    claim row per document. A claim is *released* by DELETING its row, returning
+    the document to the pool; nothing is kept here (the review history lives in
+    ``reviews``). ``last_active_at`` is bumped on every action by the holder; a
+    claim idle past the stale threshold is auto-released (swept) so an abandoned
+    document returns to the pool without an admin.
+    """
     __tablename__ = "claims"
+    __table_args__ = (
+        UniqueConstraint("document_id", name="uq_claims_document"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     document_id: Mapped[int] = mapped_column(
@@ -168,6 +181,9 @@ class Claim(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     claimed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # Last time the holder did something on this document; drives auto-release.
+    last_active_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     document: Mapped[Document] = relationship("Document")
