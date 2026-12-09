@@ -1,0 +1,343 @@
+/* TiSpell v2 — app styles (TICKET 10: homepage + pool).
+   Design tokens on :root with a dark-mode override, so the whole app reads as
+   one system in both themes. Layout is plain fl/grid — no UI framework. */
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --border: #e3e6eb;
+  --text: #1b1f27;
+  --text-muted: #5b6472;
+  --text-faint: #8a93a3;
+  --brand: #6b4ee6;
+  --brand-ink: #ffffff;
+  --brand-soft: #efeafd;
+  --accent: #178a5a;
+  --accent-soft: #e2f3ea;
+  --warn: #b4690e;
+  --warn-soft: #fbefdb;
+  --track: #e8ebf0;
+  --shadow: 0 1px 2px rgba(18, 22, 31, 0.04), 0 8px 24px rgba(18, 22, 31, 0.06);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --maxw: 960px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1116;
+    --surface: #171a21;
+    --surface-2: #1d212a;
+    --border: #2a2f3a;
+    --text: #e8ebf1;
+    --text-muted: #a3abba;
+    --text-faint: #717a8a;
+    --brand: #9c86ff;
+    --brand-ink: #15121f;
+    --brand-soft: #241f3a;
+    --accent: #45c98d;
+    --accent-soft: #15271f;
+    --warn: #e2a65a;
+    --warn-soft: #2a2114;
+    --track: #262b35;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell { min-height: 100vh; }
+
+/* ---- Top bar ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #4bc3ff));
+  color: var(--brand-ink);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+.role-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-faint);
+}
+.role-badge.admin { background: var(--brand-soft); color: var(--brand); }
+
+/* ---- Layout ---- */
+.page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+.hero { margin: 0.5rem 0 1.75rem; }
+.hero h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+.hero p { margin: 0; color: var(--text-muted); font-size: 1.02rem; }
+
+.section { margin-top: 2rem; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.section-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+.section-head .count {
+  font-size: 0.85rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Cards ---- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-pad { padding: 1.1rem 1.25rem; }
+
+.resume-card {
+  background: linear-gradient(135deg, var(--brand-soft), var(--surface) 70%);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  border-radius: var(--radius);
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.resume-card .eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 0.35rem;
+}
+.resume-card .doc-title { font-size: 1.15rem; font-weight: 650; margin-bottom: 0.5rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.doc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.05rem 1.15rem;
+}
+.doc-card .doc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.doc-card .doc-title {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.3;
+  word-break: break-word;
+}
+.doc-meta { font-size: 0.8rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+/* ---- Status pills ---- */
+.pill {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.done { background: var(--accent-soft); color: var(--accent); }
+.pill.progress { background: var(--brand-soft); color: var(--brand); }
+.pill.ready { background: var(--surface-2); color: var(--text-muted); }
+.pill.pending { background: var(--warn-soft); color: var(--warn); }
+.pill.held { background: var(--warn-soft); color: var(--warn); }
+
+/* ---- Progress bar ---- */
+.progress-row { display: flex; flex-direction: column; gap: 0.35rem; }
+.progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 0.3s ease;
+}
+.progress-fill.done { background: var(--accent); }
+.progress-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 0.05s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.btn.primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: transparent;
+}
+.btn.primary:hover { background: color-mix(in srgb, var(--brand) 88%, #000); }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.sm { padding: 0.4rem 0.75rem; font-size: 0.82rem; }
+.card-actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+.link-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.link-btn:hover { text-decoration: underline; }
+
+/* ---- Empty / states ---- */
+.empty {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--text-muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.empty .emoji { font-size: 1.6rem; display: block; margin-bottom: 0.4rem; }
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+.banner.error { background: var(--warn-soft); color: var(--warn); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+
+.center-note {
+  max-width: 420px;
+  margin: 5rem auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: system-ui, sans-serif;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--track) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.3s ease infinite;
+  border-radius: var(--radius);
+  height: 128px;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (max-width: 560px) {
+  .topbar-inner { padding: 0.75rem 1rem; }
+  .user-chip .user-email { display: none; }
+  .hero h1 { font-size: 1.55rem; }
+}
