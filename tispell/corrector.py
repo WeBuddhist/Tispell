@@ -15,6 +15,7 @@ so tests inject the fake simply by constructing the app with it.
 from __future__ import annotations
 
 import hashlib
+import os
 from typing import Protocol, TypedDict, runtime_checkable
 
 
@@ -25,7 +26,13 @@ class Correction(TypedDict):
 
 @runtime_checkable
 class Corrector(Protocol):
-    """Narrow seam: text in, corrected text + a [0, 1] confidence out."""
+    """Narrow seam: text in, corrected text + a [0, 1] confidence out.
+
+    Implementations also carry a ``model_version`` string — the provenance
+    stamp recorded on every segment/review the corrector produces.
+    """
+
+    model_version: str
 
     def correct(self, text: str) -> Correction:  # pragma: no cover - protocol
         ...
@@ -56,11 +63,57 @@ class FakeCorrector:
         return {"corrected_text": corrected, "confidence": round(confidence, 6)}
 
 
+# Env that points the app at the remote (Modal-hosted) model.
+MODAL_URL_ENV = "TISPELL_MODAL_URL"
+MODAL_TOKEN_ENV = "TISPELL_MODAL_TOKEN"
+MODAL_MODEL_VERSION_ENV = "TISPELL_MODEL_VERSION"
+DEFAULT_MODAL_MODEL_VERSION = "tibetan-byt5-v12b"
+
+
+class ModalCorrector:
+    """A thin HTTP client for the real model hosted on Modal (inference-only).
+
+    This is deliberately a stub: it POSTs ``{"text": ...}`` to ``base_url`` and
+    reads back ``{"corrected_text": ..., "confidence": ...}``. It is NEVER used
+    in tests — the seam exists so :func:`default_corrector` can swap it in from
+    env in prod without touching any caller. ``httpx`` is imported lazily so the
+    module has no hard network dependency when only the fake is used.
+    """
+
+    def __init__(self, base_url: str, token: str = "",
+                 model_version: str = DEFAULT_MODAL_MODEL_VERSION,
+                 timeout: float = 30.0) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.token = token
+        self.model_version = model_version
+        self.timeout = timeout
+
+    def correct(self, text: str) -> Correction:
+        import httpx
+
+        headers = {"Authorization": "Bearer %s" % self.token} if self.token else {}
+        resp = httpx.post(self.base_url, json={"text": text},
+                          headers=headers, timeout=self.timeout)
+        resp.raise_for_status()
+        payload = resp.json()
+        return {
+            "corrected_text": payload["corrected_text"],
+            "confidence": float(payload["confidence"]),
+        }
+
+
 def default_corrector() -> Corrector:
     """The corrector the app uses when none is injected.
 
-    In this ticket there is no real model wired in, so the default is the
-    deterministic fake. A later ticket swaps in the Modal-backed corrector here
-    (guarded by env), without changing any caller.
+    When ``TISPELL_MODAL_URL`` is set the Modal-backed client is used; otherwise
+    the deterministic fake, so tests and a model-less local run need no network.
     """
+    base_url = os.environ.get(MODAL_URL_ENV)
+    if base_url:
+        return ModalCorrector(
+            base_url=base_url,
+            token=os.environ.get(MODAL_TOKEN_ENV, ""),
+            model_version=os.environ.get(
+                MODAL_MODEL_VERSION_ENV, DEFAULT_MODAL_MODEL_VERSION),
+        )
     return FakeCorrector()

@@ -30,7 +30,15 @@ from sqlalchemy.orm import (DeclarativeBase, Mapped, mapped_column,
 
 # ---- Allowed values for the constrained columns ---------------------------
 USER_ROLES = ("admin", "annotator")
-DOCUMENT_STATUSES = ("new", "in_progress", "done")
+# Document lifecycle:
+#   new        -> just uploaded, model pre-compute not yet run (pending)
+#   processing -> pre-compute running (model filling suggestions)
+#   ready      -> pre-compute done, every unreviewed segment has a suggestion
+#   in_progress-> under review (a later ticket claims/reviews it)
+#   done       -> fully reviewed
+#   failed     -> pre-compute errored; safe to re-score
+# 'processing'/'ready'/'failed' were added by the model pre-compute ticket.
+DOCUMENT_STATUSES = ("new", "processing", "ready", "in_progress", "done", "failed")
 # Append-only review actions. 'accept' = took the model output as-is,
 # 'edit' = corrected it, 'reject' = kept the original, 'flag' = raised an issue.
 REVIEW_ACTIONS = ("accept", "edit", "reject", "flag")

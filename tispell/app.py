@@ -19,8 +19,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from sqlalchemy import select
+from fastapi import (BackgroundTasks, Depends, FastAPI, File, Form,
+                     HTTPException, Request, UploadFile)
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import auth
@@ -29,6 +30,7 @@ from .corrector import Corrector, default_corrector
 from .db.engine import health_check, make_sessionmaker
 from .db.models import Document, Segment, User
 from .ingest import MAX_DOCUMENT_BYTES, IngestError, ingest_document
+from .precompute import run_precompute, scored_segment_count
 
 
 # --------------------------------------------------------------------------
@@ -136,10 +138,16 @@ def create_app(session_factory: Optional[sessionmaker] = None,
 
     @app.post("/api/documents", status_code=201)
     async def upload_document(request: Request,
+                              background_tasks: BackgroundTasks,
                               file: UploadFile = File(...),
                               title: str = Form(...),
                               session: Session = Depends(get_db)) -> dict:
-        """Admin-only: upload a .txt/.json document, segment it, persist it."""
+        """Admin-only: upload a .txt/.json document, segment it, persist it.
+
+        Returns immediately with status ``new``; model pre-compute runs in a
+        background task that fills each segment's suggestion and flips the
+        document to ``ready``. Clients poll ``GET /api/documents/{id}/status``.
+        """
         admin = _require_admin(session, request)
         data = await file.read()
         if len(data) > MAX_DOCUMENT_BYTES:
@@ -151,13 +159,56 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         except IngestError as exc:
             raise HTTPException(status_code=422, detail=str(exc))
         count = session.execute(
-            select(Segment).where(Segment.document_id == document.id)).scalars().all()
+            select(func.count(Segment.id))
+            .where(Segment.document_id == document.id)).scalar_one()
+        # Schedule pre-compute AFTER the request's transaction commits. The task
+        # opens its own session (via the app's factory) and must see the
+        # persisted rows, so it runs once the response (and its commit) is done.
+        background_tasks.add_task(
+            run_precompute, _factory(), app.state.corrector, document.id)
         return {
             "id": document.id,
             "title": document.title,
             "status": document.status,
-            "segment_count": len(count),
+            "segment_count": int(count),
         }
+
+    @app.get("/api/documents/{document_id}/status")
+    def read_document_status(document_id: int, request: Request,
+                             session: Session = Depends(get_db)) -> dict:
+        """Lightweight poll endpoint: a document's pre-compute status + progress.
+
+        Clients poll this after upload until ``status == "ready"`` (or
+        ``"failed"``). ``scored`` / ``segment_count`` give coarse progress.
+        """
+        _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        segment_count = session.execute(
+            select(func.count(Segment.id))
+            .where(Segment.document_id == document_id)).scalar_one()
+        return {
+            "id": document.id,
+            "title": document.title,
+            "status": document.status,
+            "segment_count": int(segment_count),
+            "scored": scored_segment_count(session, document_id),
+        }
+
+    @app.post("/api/documents/{document_id}/rescore")
+    def rescore_document(document_id: int, request: Request,
+                         background_tasks: BackgroundTasks,
+                         session: Session = Depends(get_db)) -> dict:
+        """Admin-only: re-run pre-compute. Only unreviewed segments are refilled;
+        already-reviewed segments keep their human-touched fields."""
+        _require_admin(session, request)
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        background_tasks.add_task(
+            run_precompute, _factory(), app.state.corrector, document.id)
+        return {"id": document.id, "status": document.status, "rescoring": True}
 
     @app.get("/api/documents/{document_id}/segments")
     def read_segments(document_id: int, request: Request,
