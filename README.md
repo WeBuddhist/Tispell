@@ -4,6 +4,10 @@ Training and data preparation for Tibetan (`source` → `target`).
 Started from [TiSpell](https://arxiv.org/abs/2505.08037); the dataset and
 training setup here are ours.
 
+> **Annotation platform (TiSpell v2).** The multi-annotator review backend that
+> turns this model's output into labeled data lives in [`tispell/`](tispell/).
+> See [`tispell/README.md`](tispell/README.md) to run it and its tests.
+
 
 ## Dataset
 
