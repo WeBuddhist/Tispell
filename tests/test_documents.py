@@ -1,0 +1,109 @@
+"""HTTP-seam tests for ticket 02: upload -> read-back, via TestClient.
+
+Each test uses the disposable in-memory DB from conftest. The admin identity is
+driven through the dev-login seam: an admin email on the allow-list plus the
+``X-Dev-User-Email`` header.
+"""
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from tispell.auth import DEV_USER_HEADER
+
+ADMIN = {DEV_USER_HEADER: "admin@example.com"}
+ANNOTATOR = {DEV_USER_HEADER: "annotator@example.com"}
+
+
+@pytest.fixture(autouse=True)
+def _admin_allowlist(monkeypatch):
+    monkeypatch.setenv("TISPELL_ADMIN_EMAILS", "admin@example.com")
+
+
+def _upload(client, name, data, title="A document", headers=ADMIN):
+    return client.post(
+        "/api/documents",
+        files={"file": (name, data.encode("utf-8") if isinstance(data, str) else data)},
+        data={"title": title},
+        headers=headers,
+    )
+
+
+def test_admin_uploads_txt_and_reads_back_in_order(client):
+    text = "ང་ནི་སློབ་མ་ཡིན།བོད་སྐད་སྦྱོང་གི་ཡོད།དགེ་རྒན་རེད།"
+    up = _upload(client, "doc.txt", text)
+    assert up.status_code == 201
+    body = up.json()
+    assert body["title"] == "A document"
+    assert body["status"] == "new"
+    assert body["segment_count"] == 3
+    doc_id = body["id"]
+
+    read = client.get("/api/documents/%d/segments" % doc_id, headers=ANNOTATOR)
+    assert read.status_code == 200
+    segs = read.json()["segments"]
+    assert [s["index"] for s in segs] == [0, 1, 2]
+    assert all(s["original_text"].endswith("།") for s in segs)
+    # Ticket 03 fields are still null.
+    assert all(s["tispell_output"] is None for s in segs)
+    # Exact recombination from the persisted segments.
+    assert "".join(s["original_text"] for s in segs) == text
+    # char_start offsets are contiguous and correct.
+    offset = 0
+    for s in segs:
+        assert s["char_start"] == offset
+        offset = s["char_end"]
+
+
+def test_upload_json_array_of_strings(client):
+    lines = ["ཀ།", "ཁ།", "ག།"]
+    up = _upload(client, "doc.json", json.dumps(lines))
+    assert up.status_code == 201
+    doc_id = up.json()["id"]
+    segs = client.get("/api/documents/%d/segments" % doc_id, headers=ADMIN).json()["segments"]
+    assert "".join(s["original_text"] for s in segs) == "\n".join(lines)
+
+
+def test_upload_json_array_of_objects(client):
+    payload = [{"id": 10, "text": "ཀ།"}, {"id": 11, "text": "ཁ།"}]
+    up = _upload(client, "doc.json", json.dumps(payload))
+    assert up.status_code == 201
+    doc_id = up.json()["id"]
+    segs = client.get("/api/documents/%d/segments" % doc_id, headers=ADMIN).json()["segments"]
+    assert [s["original_text"] for s in segs] == ["ཀ།", "\nཁ།"]
+
+
+def test_overlong_span_triggers_newline_fallback(client, monkeypatch):
+    monkeypatch.setenv("TISPELL_MAX_SEGMENT_CHARS", "20")
+    line = "ཨ" * 10
+    text = "\n".join([line, line, line])  # 32 chars, no shad
+    up = _upload(client, "long.txt", text)
+    assert up.status_code == 201
+    assert up.json()["segment_count"] == 3
+    doc_id = up.json()["id"]
+    segs = client.get("/api/documents/%d/segments" % doc_id, headers=ADMIN).json()["segments"]
+    assert all(len(s["original_text"]) <= 20 for s in segs)
+    assert "".join(s["original_text"] for s in segs) == text
+
+
+def test_non_admin_upload_is_refused(client):
+    up = _upload(client, "doc.txt", "ཀ།", headers=ANNOTATOR)
+    assert up.status_code == 403
+    # Nothing was persisted.
+    missing = client.get("/api/documents/1/segments", headers=ADMIN)
+    assert missing.status_code == 404
+
+
+def test_unsupported_file_type_is_422(client):
+    up = _upload(client, "doc.pdf", "ཀ།")
+    assert up.status_code == 422
+
+
+def test_empty_document_is_422(client):
+    up = _upload(client, "doc.txt", "")
+    assert up.status_code == 422
+
+
+def test_read_missing_document_is_404(client):
+    assert client.get("/api/documents/999/segments", headers=ADMIN).status_code == 404

@@ -19,14 +19,15 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import auth
 from .corrector import Corrector, default_corrector
 from .db.engine import health_check, make_sessionmaker
-from .db.models import User
+from .db.models import Document, Segment, User
+from .ingest import MAX_DOCUMENT_BYTES, IngestError, ingest_document
 
 
 # --------------------------------------------------------------------------
@@ -67,6 +68,19 @@ def get_current_user(session: Session, request: Request) -> User:
 
     role = auth.role_for_email(email)
     return get_or_create_user(session, email=email, role=role)
+
+
+def _require_user(session: Session, request: Request) -> User:
+    """The current authenticated user, or raise 401."""
+    return get_current_user(session, request)
+
+
+def _require_admin(session: Session, request: Request) -> User:
+    """The current user, or raise 403 if they are not an admin."""
+    user = _require_user(session, request)
+    if user.role != auth.ROLE_ADMIN:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
 
 
 # --------------------------------------------------------------------------
@@ -118,6 +132,63 @@ def create_app(session_factory: Optional[sessionmaker] = None,
             finally:
                 probe.close()
         return {"status": "ok", "database": health_check(engine)}
+
+    @app.post("/api/documents", status_code=201)
+    async def upload_document(request: Request,
+                              file: UploadFile = File(...),
+                              title: str = Form(...),
+                              session: Session = Depends(get_db)) -> dict:
+        """Admin-only: upload a .txt/.json document, segment it, persist it."""
+        admin = _require_admin(session, request)
+        data = await file.read()
+        if len(data) > MAX_DOCUMENT_BYTES:
+            raise HTTPException(status_code=413, detail="File is too large.")
+        try:
+            document = ingest_document(
+                session, title=title, filename=file.filename or "",
+                data=data, uploaded_by=admin.id)
+        except IngestError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        count = session.execute(
+            select(Segment).where(Segment.document_id == document.id)).scalars().all()
+        return {
+            "id": document.id,
+            "title": document.title,
+            "status": document.status,
+            "segment_count": len(count),
+        }
+
+    @app.get("/api/documents/{document_id}/segments")
+    def read_segments(document_id: int, request: Request,
+                      session: Session = Depends(get_db)) -> dict:
+        """Read a document's segments back, in order."""
+        _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        segments = session.execute(
+            select(Segment).where(Segment.document_id == document_id)
+            .order_by(Segment.index)).scalars().all()
+        return {
+            "document": {
+                "id": document.id,
+                "title": document.title,
+                "status": document.status,
+            },
+            "segments": [
+                {
+                    "id": s.id,
+                    "index": s.index,
+                    "char_start": s.char_start,
+                    "char_end": s.char_start + len(s.original_text),
+                    "original_text": s.original_text,
+                    "tispell_output": s.tispell_output,
+                    "confidence": s.confidence,
+                    "model_version": s.model_version,
+                }
+                for s in segments
+            ],
+        }
 
     @app.get("/api/me")
     def me(request: Request, session: Session = Depends(get_db)) -> dict:

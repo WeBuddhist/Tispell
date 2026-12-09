@@ -54,6 +54,19 @@ docker run -d --name tispell-pg \
 |--------|------------|------|------------------------------------------------------|
 | GET    | `/health`  | none | `{status, database}` — liveness + DB round-trip      |
 | GET    | `/api/me`  | seam | `{id, email, role, is_admin, reliability_score, auth0_enabled}` |
+| POST   | `/api/documents` | admin | upload a `.txt`/`.json` file (`file` + `title` multipart); segments it → `{id, title, status, segment_count}` |
+| GET    | `/api/documents/{id}/segments` | user | the document's segments in `index` order |
+
+### Upload & segmentation (ticket 02)
+
+`.txt` is ingested verbatim; `.json` accepts an array of strings or of objects
+with a `text` field (joined by newlines). The canonical text is split into
+sentence segments on the Tibetan shad `།`; a segment longer than
+`TISPELL_MAX_SEGMENT_CHARS` (default **300**) falls back to splitting on line
+breaks, then on the tsheg `་`, then a hard character split — so no segment is
+unmanageable. Segmentation is an **exact partition**: concatenating every
+segment's `original_text` in order reproduces the input, and each segment stores
+its `char_start` offset, so a document recombines exactly.
 
 **Auth modes.** Auth0 is active only when `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID` and
 `AUTH0_CLIENT_SECRET` are all set; otherwise the dev-login fallback is used. In
