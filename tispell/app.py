@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import auth
+from .claims import (ClaimConflict, claim_document, pool, release_document)
 from .corrector import Corrector, default_corrector
 from .db.engine import health_check, make_sessionmaker
 from .db.models import Document, Segment, User
@@ -189,6 +190,64 @@ def create_app(session_factory: Optional[sessionmaker] = None,
                 for s in segments
             ],
         }
+
+    @app.get("/api/pool")
+    def read_pool(request: Request,
+                  session: Session = Depends(get_db)) -> dict:
+        """The self-serve pool: every document with claim state + progress.
+
+        Any authenticated reviewer. Reading the pool lazily auto-releases any
+        claims that have gone stale, so an abandoned document shows as
+        available again.
+        """
+        user = _require_user(session, request)
+        return {"documents": pool(session, user.id)}
+
+    @app.post("/api/documents/{document_id}/claim")
+    def claim(document_id: int, request: Request,
+              session: Session = Depends(get_db)) -> dict:
+        """Claim a whole document for the current reviewer.
+
+        403-free for annotators — anyone signed in may claim from the pool.
+        404 if the document does not exist, 409 if another reviewer holds it.
+        Claiming a document you already hold refreshes it (idempotent).
+        """
+        user = _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        try:
+            held = claim_document(session, document_id, user.id)
+        except ClaimConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        return {
+            "document_id": held.document_id,
+            "holder": user.email,
+            "claimed_by_me": True,
+            "claimed_at": held.claimed_at.isoformat() if held.claimed_at else None,
+            "last_active_at": (held.last_active_at.isoformat()
+                               if held.last_active_at else None),
+        }
+
+    @app.post("/api/documents/{document_id}/release")
+    def release(document_id: int, request: Request,
+                session: Session = Depends(get_db)) -> dict:
+        """Release a document the current reviewer holds, back to the pool.
+
+        404 if the document does not exist or is not currently claimed, 403 if
+        it is held by a different reviewer.
+        """
+        user = _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None:
+            raise HTTPException(status_code=404, detail="Document not found")
+        try:
+            release_document(session, document_id, user.id)
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc))
+        return {"document_id": document_id, "released": True}
 
     @app.get("/api/me")
     def me(request: Request, session: Session = Depends(get_db)) -> dict:
