@@ -55,6 +55,50 @@ export async function getMe() {
   return { ok: true, user: await res.json() };
 }
 
+async function requestJson(path, { method = "GET" } = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    credentials: "include",
+    headers: { Accept: "application/json", ...devHeaders() },
+  });
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* some responses (or errors) have no JSON body */
+  }
+  if (!res.ok) {
+    const detail = body && body.detail ? body.detail : `Request failed (${res.status})`;
+    const err = new Error(detail);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+/**
+ * GET /api/pool — the self-serve pool.
+ * Resolves to an array of document rows:
+ *   { id, title, status, total_segments, reviewed_segments,
+ *     available, claimed, claimed_by_me, claimed_by, claimed_at }
+ * Stale claims are swept server-side on every read.
+ */
+export async function getPool() {
+  const body = await requestJson("/api/pool");
+  return body.documents || [];
+}
+
+/** POST /api/documents/{id}/claim — claim a document for the current reviewer.
+ *  Throws with err.status === 409 if another reviewer already holds it. */
+export async function claimDocument(documentId) {
+  return requestJson(`/api/documents/${documentId}/claim`, { method: "POST" });
+}
+
+/** POST /api/documents/{id}/release — return a held document to the pool. */
+export async function releaseDocument(documentId) {
+  return requestJson(`/api/documents/${documentId}/release`, { method: "POST" });
+}
+
 // Server-side auth entry points. In Auth0 mode these are the backend's own
 // routes (a later ticket wires /login and /callback); we just hand the browser
 // over so the whole OAuth dance stays server-side — no SPA Auth0 SDK.
