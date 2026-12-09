@@ -45,8 +45,11 @@ def test_admin_uploads_txt_and_reads_back_in_order(client):
     segs = read.json()["segments"]
     assert [s["index"] for s in segs] == [0, 1, 2]
     assert all(s["original_text"].endswith("།") for s in segs)
-    # Ticket 03 fields are still null.
-    assert all(s["tispell_output"] is None for s in segs)
+    # Ticket 03: the upload background task has pre-computed each segment's
+    # suggestion/confidence/model_version by the time the read-back happens.
+    assert all(s["tispell_output"] is not None for s in segs)
+    assert all(s["model_version"] == "fake-0" for s in segs)
+    assert all(0.0 <= s["confidence"] <= 1.0 for s in segs)
     # Exact recombination from the persisted segments.
     assert "".join(s["original_text"] for s in segs) == text
     # char_start offsets are contiguous and correct.
