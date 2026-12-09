@@ -3,6 +3,8 @@ weights/
 pretrained_models/
 exports/
 venv/
+.env
+.pytest_cache/
 __pycache__/
 *.pyc
 *.pth
