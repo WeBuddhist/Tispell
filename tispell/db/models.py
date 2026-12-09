@@ -90,6 +90,12 @@ class Segment(Base):
 
     ``tispell_output`` / ``confidence`` / ``model_version`` are nullable because
     the model pre-compute step (a later ticket) fills them after ingest.
+
+    The segments of a document form an EXACT partition of the document's
+    canonical text: concatenating every ``original_text`` in ``index`` order
+    reproduces the input byte-for-byte. ``char_start`` records each segment's
+    offset into that canonical text, so position is explicit and the document
+    can be recombined exactly later.
     """
     __tablename__ = "segments"
 
@@ -98,6 +104,8 @@ class Segment(Base):
         ForeignKey("documents.id", ondelete="CASCADE"), nullable=False, index=True)
     # 0-based position within the document.
     index: Mapped[int] = mapped_column(Integer, nullable=False)
+    # Character offset of this segment into the document's canonical text.
+    char_start: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     original_text: Mapped[str] = mapped_column(Text, nullable=False)
     tispell_output: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
