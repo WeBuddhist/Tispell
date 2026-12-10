@@ -161,19 +161,26 @@ def create_app(session_factory: Optional[sessionmaker] = None,
                 data=data, uploaded_by=user.id)
         except IngestError as exc:
             raise HTTPException(status_code=422, detail=str(exc))
-        count = session.execute(
+        count = int(session.execute(
             select(func.count(Segment.id))
-            .where(Segment.document_id == document.id)).scalar_one()
-        # Schedule pre-compute AFTER the request's transaction commits. The task
-        # opens its own session (via the app's factory) and must see the
-        # persisted rows, so it runs once the response (and its commit) is done.
+            .where(Segment.document_id == document.id)).scalar_one())
+        document_id = document.id
+        doc_title = document.title
+        doc_status = document.status
+        # Commit the document + segments NOW, before scheduling pre-compute. The
+        # background task opens its OWN session and looks the document up by id;
+        # committing here guarantees the row is visible when the task runs.
+        # (Relying on the request's end-of-handler commit is racy: it can land
+        # after the task has already started and the lookup fails — the
+        # "document not found" race.)
+        session.commit()
         background_tasks.add_task(
-            run_precompute, _factory(), app.state.corrector, document.id)
+            run_precompute, _factory(), app.state.corrector, document_id)
         return {
-            "id": document.id,
-            "title": document.title,
-            "status": document.status,
-            "segment_count": int(count),
+            "id": document_id,
+            "title": doc_title,
+            "status": doc_status,
+            "segment_count": count,
         }
 
     @app.get("/api/documents/{document_id}/status")
