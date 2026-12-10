@@ -51,7 +51,7 @@ def test_upload_returns_new_then_precompute_makes_ready(client):
     doc_id = up.json()["id"]
 
     # TestClient awaits background tasks, so pre-compute has already finished.
-    status = client.get("/api/documents/%d/status" % doc_id, headers=ANNOTATOR)
+    status = client.get("/api/documents/%d/status" % doc_id, headers=ADMIN)
     assert status.status_code == 200
     body = status.json()
     assert body["status"] == "ready"
@@ -86,10 +86,12 @@ def test_status_requires_auth_and_404s_for_missing(client):
     assert client.get("/api/documents/999/status", headers=ADMIN).status_code == 404
 
 
-def test_rescore_endpoint_is_admin_only(client):
+def test_rescore_endpoint_is_owner_only(client):
+    # Uploaded by ADMIN; another user cannot rescore (or even see) it.
     doc_id = _upload(client).json()["id"]
     assert client.post(
-        "/api/documents/%d/rescore" % doc_id, headers=ANNOTATOR).status_code == 403
+        "/api/documents/%d/rescore" % doc_id, headers=ANNOTATOR).status_code == 404
+    # The owner can rescore their own document.
     ok = client.post("/api/documents/%d/rescore" % doc_id, headers=ADMIN)
     assert ok.status_code == 200
     assert ok.json()["rescoring"] is True

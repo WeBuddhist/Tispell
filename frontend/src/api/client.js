@@ -88,6 +88,37 @@ export async function getPool() {
   return body.documents || [];
 }
 
+/**
+ * POST /api/documents — upload one of your own .txt/.json documents.
+ * Any signed-in user may upload; the document is private to them. Resolves to
+ * { id, title, status, segment_count }. Sends multipart/form-data; the browser
+ * sets the Content-Type boundary, so we don't set it ourselves.
+ */
+export async function uploadDocument(file, title) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("title", title);
+  const res = await fetch(`${API_BASE}/api/documents`, {
+    method: "POST",
+    credentials: "include",
+    headers: { Accept: "application/json", ...devHeaders() },
+    body: form,
+  });
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* no JSON body */
+  }
+  if (!res.ok) {
+    const detail = body && body.detail ? body.detail : `Upload failed (${res.status})`;
+    const err = new Error(detail);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
 /** POST /api/documents/{id}/claim — claim a document for the current reviewer.
  *  Throws with err.status === 409 if another reviewer already holds it. */
 export async function claimDocument(documentId) {

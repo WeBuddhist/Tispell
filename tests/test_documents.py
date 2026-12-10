@@ -40,7 +40,7 @@ def test_admin_uploads_txt_and_reads_back_in_order(client):
     assert body["segment_count"] == 3
     doc_id = body["id"]
 
-    read = client.get("/api/documents/%d/segments" % doc_id, headers=ANNOTATOR)
+    read = client.get("/api/documents/%d/segments" % doc_id, headers=ADMIN)
     assert read.status_code == 200
     segs = read.json()["segments"]
     assert [s["index"] for s in segs] == [0, 1, 2]
@@ -90,12 +90,17 @@ def test_overlong_span_triggers_newline_fallback(client, monkeypatch):
     assert "".join(s["original_text"] for s in segs) == text
 
 
-def test_non_admin_upload_is_refused(client):
-    up = _upload(client, "doc.txt", "ཀ།", headers=ANNOTATOR)
-    assert up.status_code == 403
-    # Nothing was persisted.
-    missing = client.get("/api/documents/1/segments", headers=ADMIN)
-    assert missing.status_code == 404
+def test_any_user_can_upload_their_own_document(client):
+    # Grammarly-style: any signed-in user (not just admins) uploads their own.
+    up = _upload(client, "doc.txt", "ཀ།ཁ།", headers=ANNOTATOR)
+    assert up.status_code == 201, up.text
+    doc_id = up.json()["id"]
+    # The uploader can read it back.
+    mine = client.get("/api/documents/%d/segments" % doc_id, headers=ANNOTATOR)
+    assert mine.status_code == 200
+    # But another user cannot see someone else's document (private).
+    theirs = client.get("/api/documents/%d/segments" % doc_id, headers=ADMIN)
+    assert theirs.status_code == 404
 
 
 def test_unsupported_file_type_is_422(client):

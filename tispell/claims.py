@@ -152,7 +152,9 @@ def pool(session: Session, user_id: int,
     """
     release_stale_claims(session, now=now)
     documents = session.execute(
-        select(Document).order_by(Document.id)).scalars().all()
+        select(Document)
+        .where(Document.uploaded_by == user_id)
+        .order_by(Document.id)).scalars().all()
     totals = _total_segments(session)
     reviewed = _reviewed_segments(session)
     claims = {c.document_id: c

@@ -142,20 +142,21 @@ def create_app(session_factory: Optional[sessionmaker] = None,
                               file: UploadFile = File(...),
                               title: str = Form(...),
                               session: Session = Depends(get_db)) -> dict:
-        """Admin-only: upload a .txt/.json document, segment it, persist it.
+        """Any signed-in user uploads a .txt/.json document of their own.
 
         Returns immediately with status ``new``; model pre-compute runs in a
         background task that fills each segment's suggestion and flips the
         document to ``ready``. Clients poll ``GET /api/documents/{id}/status``.
+        The document is owned by the uploader and only they see it.
         """
-        admin = _require_admin(session, request)
+        user = _require_user(session, request)
         data = await file.read()
         if len(data) > MAX_DOCUMENT_BYTES:
             raise HTTPException(status_code=413, detail="File is too large.")
         try:
             document = ingest_document(
                 session, title=title, filename=file.filename or "",
-                data=data, uploaded_by=admin.id)
+                data=data, uploaded_by=user.id)
         except IngestError as exc:
             raise HTTPException(status_code=422, detail=str(exc))
         count = session.execute(
@@ -181,9 +182,9 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         Clients poll this after upload until ``status == "ready"`` (or
         ``"failed"``). ``scored`` / ``segment_count`` give coarse progress.
         """
-        _require_user(session, request)
+        user = _require_user(session, request)
         document = session.get(Document, document_id)
-        if document is None:
+        if document is None or document.uploaded_by != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
         segment_count = session.execute(
             select(func.count(Segment.id))
@@ -200,11 +201,11 @@ def create_app(session_factory: Optional[sessionmaker] = None,
     def rescore_document(document_id: int, request: Request,
                          background_tasks: BackgroundTasks,
                          session: Session = Depends(get_db)) -> dict:
-        """Admin-only: re-run pre-compute. Only unreviewed segments are refilled;
-        already-reviewed segments keep their human-touched fields."""
-        _require_admin(session, request)
+        """Re-run pre-compute on your own document. Only unreviewed segments are
+        refilled; already-reviewed segments keep their human-touched fields."""
+        user = _require_user(session, request)
         document = session.get(Document, document_id)
-        if document is None:
+        if document is None or document.uploaded_by != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
         background_tasks.add_task(
             run_precompute, _factory(), app.state.corrector, document.id)
@@ -214,9 +215,9 @@ def create_app(session_factory: Optional[sessionmaker] = None,
     def read_segments(document_id: int, request: Request,
                       session: Session = Depends(get_db)) -> dict:
         """Read a document's segments back, in order."""
-        _require_user(session, request)
+        user = _require_user(session, request)
         document = session.get(Document, document_id)
-        if document is None:
+        if document is None or document.uploaded_by != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
         segments = session.execute(
             select(Segment).where(Segment.document_id == document_id)
@@ -265,7 +266,7 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         """
         user = _require_user(session, request)
         document = session.get(Document, document_id)
-        if document is None:
+        if document is None or document.uploaded_by != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
         try:
             held = claim_document(session, document_id, user.id)
@@ -290,7 +291,7 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         """
         user = _require_user(session, request)
         document = session.get(Document, document_id)
-        if document is None:
+        if document is None or document.uploaded_by != user.id:
             raise HTTPException(status_code=404, detail="Document not found")
         try:
             release_document(session, document_id, user.id)
