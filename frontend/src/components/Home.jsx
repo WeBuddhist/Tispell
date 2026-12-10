@@ -11,7 +11,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { getPool, claimDocument, releaseDocument, uploadDocument } from "../api/client";
+import {
+  getPool, claimDocument, releaseDocument, uploadDocument,
+  fetchExportAllJsonl, downloadText,
+} from "../api/client";
 
 // --- small presentational helpers -----------------------------------------
 
@@ -259,6 +262,16 @@ export default function Home() {
     [load]
   );
 
+  const onExportAll = useCallback(async () => {
+    try {
+      const text = await fetchExportAllJsonl();
+      if (!text.trim()) { setError("Nothing reviewed yet to export."); return; }
+      downloadText("tispell-export.jsonl", text, "application/x-ndjson");
+    } catch (e) {
+      setError(e?.message || "Could not export your reviewed data.");
+    }
+  }, []);
+
   const loading = documents === null && !error;
 
   return (
@@ -286,6 +299,12 @@ export default function Home() {
         <div className="hero">
           <h1>Welcome back, {displayName(user.email)} 👋</h1>
           <p>Upload your Tibetan documents and review the spelling suggestions, one at a time.</p>
+          <div className="home-export">
+            <button className="btn ghost sm" onClick={onExportAll}
+              title="Download all your reviewed sentences as JSONL training pairs">
+              ⤓ Export all reviewed data (JSONL)
+            </button>
+          </div>
         </div>
 
         {error && <div className="banner error" role="alert">{error}</div>}

@@ -170,6 +170,49 @@ export async function submitReview(segmentId, payload) {
   return body;
 }
 
+/** GET /api/documents/{id}/recombined — the document rebuilt from golden text. */
+export async function getRecombined(documentId) {
+  return requestJson(`/api/documents/${documentId}/recombined`);
+}
+
+async function fetchText(path) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "GET",
+    credentials: "include",
+    headers: { ...devHeaders() },
+  });
+  if (!res.ok) {
+    const err = new Error(`Download failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return res.text();
+}
+
+/** GET /api/documents/{id}/export.jsonl — this document's reviewed segments. */
+export async function fetchExportJsonl(documentId) {
+  return fetchText(`/api/documents/${documentId}/export.jsonl`);
+}
+
+/** GET /api/export.jsonl — ALL the caller's reviewed segments, one corpus. */
+export async function fetchExportAllJsonl() {
+  return fetchText(`/api/export.jsonl`);
+}
+
+/** Trigger a browser download of `text` as `filename`. No-op without a DOM. */
+export function downloadText(filename, text, type = "text/plain;charset=utf-8") {
+  if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") return;
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 // Server-side auth entry points. In Auth0 mode these are the backend's own
 // routes (a later ticket wires /login and /callback); we just hand the browser
 // over so the whole OAuth dance stays server-side — no SPA Auth0 SDK.

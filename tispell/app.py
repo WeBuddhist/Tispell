@@ -17,10 +17,12 @@ Endpoints in this ticket:
 """
 from __future__ import annotations
 
+import json
 from typing import Optional
 
 from fastapi import (BackgroundTasks, Depends, FastAPI, File, Form,
                      HTTPException, Request, UploadFile)
+from fastapi.responses import Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -33,6 +35,19 @@ from .ingest import MAX_DOCUMENT_BYTES, IngestError, ingest_document
 from .precompute import run_precompute, scored_segment_count
 from .reviews import (ReviewError, latest_review_for, review_as_dict,
                       submit_review)
+from .export import export_rows, recombined_text
+
+
+def _jsonl_response(rows, filename: str) -> Response:
+    """Serialise export rows as a downloadable JSONL (one JSON object per line)."""
+    body = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
+    if body:
+        body += "\n"
+    return Response(
+        content=body,
+        media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="%s"' % filename},
+    )
 
 
 # --------------------------------------------------------------------------
@@ -359,6 +374,50 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         if document.status == "ready":
             document.status = "in_progress"
         return review_as_dict(review)
+
+    @app.get("/api/documents/{document_id}/recombined")
+    def recombined(document_id: int, request: Request,
+                   session: Session = Depends(get_db)) -> dict:
+        """The document rebuilt from its reviewed segments' golden text.
+
+        Owner-only. Each segment contributes its latest review's ``final_text``
+        (or the original where not yet reviewed), joined in index order.
+        """
+        user = _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None or document.uploaded_by != user.id:
+            raise HTTPException(status_code=404, detail="Document not found")
+        return {
+            "document_id": document.id,
+            "title": document.title,
+            "text": recombined_text(session, document.id, user.id),
+        }
+
+    @app.get("/api/documents/{document_id}/export.jsonl")
+    def export_document(document_id: int, request: Request,
+                        session: Session = Depends(get_db)) -> Response:
+        """Download this document's reviewed segments as JSONL (owner-only).
+
+        One line per reviewed segment; kept-original rows are included and
+        flagged segments excluded.
+        """
+        user = _require_user(session, request)
+        document = session.get(Document, document_id)
+        if document is None or document.uploaded_by != user.id:
+            raise HTTPException(status_code=404, detail="Document not found")
+        rows = export_rows(session, [document.id], user.id)
+        return _jsonl_response(rows, "document-%d.jsonl" % document.id)
+
+    @app.get("/api/export.jsonl")
+    def export_all(request: Request,
+                   session: Session = Depends(get_db)) -> Response:
+        """Download ALL of the caller's reviewed segments as one JSONL corpus."""
+        user = _require_user(session, request)
+        doc_ids = list(session.execute(
+            select(Document.id).where(Document.uploaded_by == user.id)
+        ).scalars().all())
+        rows = export_rows(session, doc_ids, user.id)
+        return _jsonl_response(rows, "tispell-export.jsonl")
 
     @app.get("/api/me")
     def me(request: Request, session: Session = Depends(get_db)) -> dict:

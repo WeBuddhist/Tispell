@@ -21,6 +21,8 @@ vi.mock("../api/client", () => ({
   getPool: () => Promise.resolve(poolDocs),
   claimDocument: (...args) => claimDocument(...args),
   releaseDocument: (...args) => releaseDocument(...args),
+  fetchExportAllJsonl: () => Promise.resolve(""),
+  downloadText: () => {},
 }));
 
 function doc(overrides = {}) {
