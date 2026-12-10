@@ -31,6 +31,8 @@ from .db.engine import health_check, make_sessionmaker
 from .db.models import Document, Segment, User
 from .ingest import MAX_DOCUMENT_BYTES, IngestError, ingest_document
 from .precompute import run_precompute, scored_segment_count
+from .reviews import (ReviewError, latest_review_for, review_as_dict,
+                      submit_review)
 
 
 # --------------------------------------------------------------------------
@@ -238,6 +240,10 @@ def create_app(session_factory: Optional[sessionmaker] = None,
                     "tispell_output": s.tispell_output,
                     "confidence": s.confidence,
                     "model_version": s.model_version,
+                    # The caller's latest review of this segment, if any, so the
+                    # review screen can resume where they left off.
+                    "my_review": review_as_dict(
+                        latest_review_for(session, s.id, user.id)),
                 }
                 for s in segments
             ],
@@ -300,6 +306,52 @@ def create_app(session_factory: Optional[sessionmaker] = None,
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=str(exc))
         return {"document_id": document_id, "released": True}
+
+    @app.post("/api/segments/{segment_id}/review", status_code=201)
+    async def review_segment(segment_id: int, request: Request,
+                             session: Session = Depends(get_db)) -> dict:
+        """Record one review action on a segment (append-only).
+
+        Body: ``{"action": "accept"|"edit"|"keep"|"flag", "final_text"?,
+        "flag_reason"?}``. Owner-only (the segment's document must belong to the
+        caller). Every call inserts a new ``reviews`` row; a segment can be
+        re-reviewed, which appends another row rather than overwriting.
+        """
+        user = _require_user(session, request)
+        segment = session.get(Segment, segment_id)
+        if segment is None:
+            raise HTTPException(status_code=404, detail="Segment not found")
+        document = session.get(Document, segment.document_id)
+        if document is None or document.uploaded_by != user.id:
+            raise HTTPException(status_code=404, detail="Segment not found")
+
+        try:
+            body = await request.json()
+        except Exception:  # noqa: BLE001 - any malformed/empty body is a 422 below
+            body = {}
+        if not isinstance(body, dict):
+            body = {}
+
+        # Keep the reviewer's claim fresh (idempotent for the owner); this also
+        # bumps last_active_at so the document isn't swept mid-review.
+        try:
+            claim_document(session, document.id, user.id)
+        except ClaimConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+
+        try:
+            review = submit_review(
+                session, segment, user.id,
+                action=body.get("action"),
+                final_text=body.get("final_text"),
+                flag_reason=body.get("flag_reason"))
+        except ReviewError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+        # First review moves a ready document into review; never go backwards.
+        if document.status == "ready":
+            document.status = "in_progress"
+        return review_as_dict(review)
 
     @app.get("/api/me")
     def me(request: Request, session: Session = Depends(get_db)) -> dict:

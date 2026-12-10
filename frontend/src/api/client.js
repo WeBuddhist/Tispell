@@ -130,6 +130,46 @@ export async function releaseDocument(documentId) {
   return requestJson(`/api/documents/${documentId}/release`, { method: "POST" });
 }
 
+/**
+ * GET /api/documents/{id}/segments — a document and its segments, in order.
+ * Each segment carries the model's suggestion plus `my_review` (the caller's
+ * latest review of that segment, or null). Owner-only: 404 for others.
+ */
+export async function getDocumentSegments(documentId) {
+  return requestJson(`/api/documents/${documentId}/segments`);
+}
+
+/**
+ * POST /api/segments/{id}/review — record one review action (append-only).
+ * `payload` is { action: "accept"|"edit"|"keep"|"flag", final_text?, flag_reason? }.
+ * Resolves to the created review row.
+ */
+export async function submitReview(segmentId, payload) {
+  const res = await fetch(`${API_BASE}/api/segments/${segmentId}/review`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...devHeaders(),
+    },
+    body: JSON.stringify(payload),
+  });
+  let body = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* no JSON body */
+  }
+  if (!res.ok) {
+    const detail = body && body.detail ? body.detail : `Review failed (${res.status})`;
+    const err = new Error(detail);
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
 // Server-side auth entry points. In Auth0 mode these are the backend's own
 // routes (a later ticket wires /login and /callback); we just hand the browser
 // over so the whole OAuth dance stays server-side — no SPA Auth0 SDK.

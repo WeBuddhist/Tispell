@@ -115,7 +115,7 @@ describe("TiSpell homepage", () => {
 
     render(<App />);
 
-    const claimBtn = await screen.findByRole("button", { name: /^claim$/i });
+    const claimBtn = await screen.findByRole("button", { name: /start reviewing/i });
     fireEvent.click(claimBtn);
 
     await waitFor(() => expect(claimDocument).toHaveBeenCalledWith(7));
@@ -128,8 +128,8 @@ describe("TiSpell homepage", () => {
 
     render(<App />);
 
-    expect(await screen.findByText(/the pool is empty/i)).toBeInTheDocument();
-    expect(screen.getByText(/haven't claimed any documents/i)).toBeInTheDocument();
+    expect(await screen.findByText(/no documents yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/nothing in progress yet/i)).toBeInTheDocument();
   });
 });
 
