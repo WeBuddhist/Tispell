@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
-import { getPool, claimDocument, releaseDocument } from "../api/client";
+import { getPool, claimDocument, releaseDocument, uploadDocument } from "../api/client";
 
 // --- small presentational helpers -----------------------------------------
 
@@ -118,10 +118,10 @@ function PoolCard({ doc, busy, onClaim }) {
         <button
           className="btn primary sm"
           onClick={() => onClaim(doc)}
-          disabled={busy || heldByOther}
-          title={heldByOther ? "Another reviewer is holding this document" : "Claim this document"}
+          disabled={busy || heldByOther || !isReviewable(doc)}
+          title={isReviewable(doc) ? "Start reviewing this document" : "Still being prepared by the model"}
         >
-          {busy ? "Claiming…" : heldByOther ? "Unavailable" : "Claim"}
+          {busy ? "Starting…" : isReviewable(doc) ? "Start reviewing" : "Preparing…"}
         </button>
       </div>
     </div>
@@ -137,6 +137,11 @@ export default function Home() {
   const [documents, setDocuments] = useState(null); // null = not loaded yet
   const [error, setError] = useState(null);
   const [busyId, setBusyId] = useState(null);
+
+  // Upload form state (any signed-in user can upload their own documents).
+  const [upFile, setUpFile] = useState(null);
+  const [upTitle, setUpTitle] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -172,6 +177,32 @@ export default function Home() {
   const openReview = useCallback(
     (doc) => navigate(`/review?doc=${doc.id}`),
     [navigate]
+  );
+
+  const onUpload = useCallback(
+    async (e) => {
+      e.preventDefault();
+      if (!upFile) {
+        setError("Choose a .txt or .json file to upload.");
+        return;
+      }
+      setUploading(true);
+      setError(null);
+      try {
+        const title = upTitle.trim() || upFile.name.replace(/\.[^.]+$/, "");
+        await uploadDocument(upFile, title);
+        setUpFile(null);
+        setUpTitle("");
+        const input = document.getElementById("upload-file");
+        if (input) input.value = "";
+        await load();
+      } catch (err) {
+        setError(err?.message || "Upload failed.");
+      } finally {
+        setUploading(false);
+      }
+    },
+    [upFile, upTitle, load]
   );
 
   const onClaim = useCallback(
@@ -238,10 +269,47 @@ export default function Home() {
       <main className="page">
         <div className="hero">
           <h1>Welcome back, {displayName(user.email)} 👋</h1>
-          <p>Review Tibetan spelling suggestions, one document at a time.</p>
+          <p>Upload your Tibetan documents and review the spelling suggestions, one at a time.</p>
         </div>
 
         {error && <div className="banner error" role="alert">{error}</div>}
+
+        <section className="section" aria-label="upload">
+          <div className="card" style={{ padding: "1rem 1.25rem" }}>
+            <form
+              onSubmit={onUpload}
+              style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}
+            >
+              <input
+                id="upload-file"
+                type="file"
+                accept=".txt,.json"
+                onChange={(e) => setUpFile(e.target.files?.[0] || null)}
+              />
+              <input
+                type="text"
+                placeholder="Title (optional)"
+                value={upTitle}
+                onChange={(e) => setUpTitle(e.target.value)}
+                style={{
+                  flex: "1 1 180px",
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid var(--border, #333)",
+                  background: "transparent",
+                  color: "inherit",
+                }}
+              />
+              <button className="btn primary sm" type="submit" disabled={uploading}>
+                {uploading ? "Uploading…" : "Upload document"}
+              </button>
+            </form>
+            <div className="doc-meta" style={{ marginTop: 8 }}>
+              Upload a Tibetan <code>.txt</code> or <code>.json</code> file — it's private to
+              you, and the model prepares suggestions for you to review.
+            </div>
+          </div>
+        </section>
 
         {loading ? (
           <div className="grid">
@@ -274,13 +342,13 @@ export default function Home() {
 
             <section className="section" aria-label="my-work">
               <div className="section-head">
-                <h2>My work</h2>
-                <span className="count">{mine.length} claimed</span>
+                <h2>In progress</h2>
+                <span className="count">{mine.length} open</span>
               </div>
               {mine.length === 0 ? (
                 <div className="empty">
                   <span className="emoji">📥</span>
-                  You haven't claimed any documents yet. Grab one from the pool below to get started.
+                  Nothing in progress yet. Upload a document above, then start one from "Your documents" below.
                 </div>
               ) : (
                 <div className="grid">
@@ -299,13 +367,13 @@ export default function Home() {
 
             <section className="section" aria-label="pool">
               <div className="section-head">
-                <h2>Available documents</h2>
-                <span className="count">{available.length} in the pool</span>
+                <h2>Your documents</h2>
+                <span className="count">{available.length} ready to review</span>
               </div>
               {available.length === 0 ? (
                 <div className="empty">
-                  <span className="emoji">✅</span>
-                  The pool is empty — every document has been claimed. Nice work!
+                  <span className="emoji">📄</span>
+                  No documents yet — upload a Tibetan .txt or .json file above to get started.
                 </div>
               ) : (
                 <div className="grid">
