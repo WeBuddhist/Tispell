@@ -18,11 +18,13 @@ Endpoints in this ticket:
 from __future__ import annotations
 
 import json
+import os
 from typing import Optional
+from urllib.parse import urlencode
 
 from fastapi import (BackgroundTasks, Depends, FastAPI, File, Form,
                      HTTPException, Request, UploadFile)
-from fastapi.responses import Response
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -71,8 +73,8 @@ def get_current_user(session: Session, request: Request) -> User:
     """Identity seam for the platform.
 
     When Auth0 is configured, identity comes from the signed session that the
-    OAuth callback (a later ticket) populates; absent that, the request is not
-    signed in (401). Otherwise it falls back to a dev-login user whose email is
+    OAuth callback (``GET /callback``) populates; absent that, the request is
+    not signed in (401). Otherwise it falls back to a dev-login user whose email is
     taken from the ``X-Dev-User-Email`` header, then ``TISPELL_DEV_USER_EMAIL``,
     then ``dev@local``. The role is (re)derived from ``TISPELL_ADMIN_EMAILS`` on
     every call, so membership changes take effect without editing the DB.
@@ -118,10 +120,68 @@ def create_app(session_factory: Optional[sessionmaker] = None,
     app.state.session_factory = session_factory
     app.state.corrector = corrector or default_corrector()
 
-    # The session middleware backs Auth0's OAuth flow (added by a later ticket).
+    # Auth0 (a Regular Web App, Authorization Code flow). Mounted ONLY when the
+    # three AUTH0_* vars AND a session secret are set; otherwise the dev-login
+    # fallback stands and none of the /login /callback /logout routes exist.
     if auth.auth0_enabled() and auth.session_secret():
         from starlette.middleware.sessions import SessionMiddleware
+        from authlib.integrations.starlette_client import OAuth
+
         app.add_middleware(SessionMiddleware, secret_key=auth.session_secret())
+
+        _cfg = auth.auth0_config()
+        _domain = _cfg["domain"]
+        _oauth = OAuth()
+        _oauth.register(
+            "auth0",
+            client_id=_cfg["client_id"],
+            client_secret=_cfg["client_secret"],
+            # Explicit endpoints, so a login does not pay for an OIDC discovery
+            # round-trip and the /login redirect can be built offline.
+            access_token_url="https://%s/oauth/token" % _domain,
+            authorize_url="https://%s/authorize" % _domain,
+            userinfo_endpoint="https://%s/userinfo" % _domain,
+            jwks_uri="https://%s/.well-known/jwks.json" % _domain,
+            client_kwargs={"scope": "openid profile email"},
+        )
+        app.state.oauth = _oauth
+
+        def _return_to(request: Request) -> str:
+            """Absolute URL Auth0 sends the browser back to after logout."""
+            return (os.environ.get("AUTH0_LOGOUT_RETURN_URL") or "").strip() \
+                or str(request.base_url)
+
+        @app.get("/login")
+        async def login(request: Request):
+            """Hand the browser to Auth0's Universal Login."""
+            redirect_uri = _cfg["callback_url"] or str(request.url_for("callback"))
+            return await _oauth.auth0.authorize_redirect(request, redirect_uri)
+
+        @app.get("/callback")
+        async def callback(request: Request):
+            """Auth0 redirects here with a code; exchange it, record the email."""
+            try:
+                token = await _oauth.auth0.authorize_access_token(request)
+            except Exception as exc:  # noqa: BLE001 - surface any OAuth failure as 401
+                raise HTTPException(status_code=401,
+                                    detail="Auth0 login failed") from exc
+            userinfo = token.get("userinfo")
+            if not userinfo:
+                userinfo = await _oauth.auth0.userinfo(token=token)
+            email = ((userinfo or {}).get("email") or "").strip()
+            if not email:
+                raise HTTPException(status_code=401, detail="Auth0 returned no email")
+            # get_current_user reads request.session["user"]["email"].
+            request.session["user"] = {"email": email, "name": userinfo.get("name")}
+            return RedirectResponse(url="/")
+
+        @app.get("/logout")
+        async def logout(request: Request):
+            """Clear our session, then clear Auth0's and return to the app."""
+            request.session.clear()
+            params = urlencode({"client_id": _cfg["client_id"],
+                                "returnTo": _return_to(request)})
+            return RedirectResponse(url="https://%s/v2/logout?%s" % (_domain, params))
 
     def _factory() -> sessionmaker:
         factory = app.state.session_factory
