@@ -6,7 +6,9 @@ driven through the dev-login seam: an admin email on the allow-list plus the
 """
 from __future__ import annotations
 
+import io
 import json
+import zipfile
 
 import pytest
 
@@ -115,3 +117,37 @@ def test_empty_document_is_422(client):
 
 def test_read_missing_document_is_404(client):
     assert client.get("/api/documents/999/segments", headers=ADMIN).status_code == 404
+
+
+def _docx_bytes(paragraphs):
+    """A minimal .docx: a zip whose word/document.xml holds the paragraphs."""
+    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    body = "".join(
+        "<w:p><w:r><w:t>%s</w:t></w:r></w:p>" % p for p in paragraphs)
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>'
+           '<w:document %s><w:body>%s</w:body></w:document>' % (ns, body))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("word/document.xml", xml.encode("utf-8"))
+    return buf.getvalue()
+
+
+def test_upload_docx_extracts_text_and_segments(client):
+    data = _docx_bytes(["ང་ནི་སློབ་མ་ཡིན།", "བོད་སྐད་སྦྱོང་གི་ཡོད།"])
+    up = _upload(client, "essay.docx", data)
+    assert up.status_code == 201, up.text
+    doc_id = up.json()["id"]
+    segs = client.get(
+        "/api/documents/%d/segments" % doc_id, headers=ADMIN).json()["segments"]
+    text = "".join(s["original_text"] for s in segs)
+    # Both paragraphs' Tibetan survived the .docx extraction.
+    assert "ང་ནི་སློབ་མ་ཡིན།" in text
+    assert "བོད་སྐད་སྦྱོང་གི་ཡོད།" in text
+
+
+def test_upload_non_docx_zip_is_422(client):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("notes.txt", "hello")  # a zip, but not a Word document
+    up = _upload(client, "fake.docx", buf.getvalue())
+    assert up.status_code == 422

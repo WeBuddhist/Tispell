@@ -20,9 +20,12 @@ and its ``segments`` rows. It does NOT commit — the caller owns the transactio
 """
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
+import zipfile
 from dataclasses import dataclass
 from typing import List
 
@@ -41,7 +44,10 @@ MAX_SEGMENT_CHARS_ENV = "TISPELL_MAX_SEGMENT_CHARS"
 # Reject uploads larger than this up front.
 MAX_DOCUMENT_BYTES = 10 * 1024 * 1024  # 10 MiB
 
-SOURCE_FORMATS = ("txt", "json")
+SOURCE_FORMATS = ("txt", "json", "docx")
+
+# WordprocessingML namespace for reading .docx paragraph/run text.
+_W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 class IngestError(ValueError):
@@ -50,7 +56,7 @@ class IngestError(ValueError):
 
 @dataclass
 class ParsedDocument:
-    source_format: str   # "txt" | "json"
+    source_format: str   # "txt" | "json" | "docx"
     text: str            # the canonical document text (what segments partition)
 
 
@@ -71,7 +77,40 @@ def _source_format(filename: str) -> str:
     if ext in SOURCE_FORMATS:
         return ext
     raise IngestError(
-        "Unsupported file type %r; expected a .txt or .json file." % (filename or ""))
+        "Unsupported file type %r; expected a .txt, .docx or .json file."
+        % (filename or ""))
+
+
+def _parse_docx(data: bytes) -> str:
+    """Extract the visible text of a .docx, one paragraph per line.
+
+    Reads ``word/document.xml`` from the .docx zip and concatenates the run
+    text (``<w:t>``) within each paragraph (``<w:p>``), using only the standard
+    library — no python-docx/lxml dependency. Paragraphs are joined by newlines,
+    which the sentence segmenter then treats as a soft break.
+    """
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as exc:
+        raise IngestError("File is not a valid .docx document.") from exc
+    try:
+        document_xml = archive.read("word/document.xml")
+    except KeyError as exc:
+        raise IngestError(
+            "Not a Word document (missing word/document.xml).") from exc
+    try:
+        root = ET.fromstring(document_xml)
+    except ET.ParseError as exc:
+        raise IngestError("Word document XML is malformed.") from exc
+
+    paragraphs: List[str] = []
+    for para in root.iter(_W_NS + "p"):
+        runs = [node.text for node in para.iter(_W_NS + "t") if node.text]
+        paragraphs.append("".join(runs))
+    # Drop trailing empty paragraphs so the document doesn't end in blank lines.
+    while paragraphs and not paragraphs[-1].strip():
+        paragraphs.pop()
+    return "\n".join(paragraphs)
 
 
 def _json_lines(payload) -> List[str]:
@@ -105,6 +144,11 @@ def parse_document(filename: str, data: bytes) -> ParsedDocument:
     if len(data) > MAX_DOCUMENT_BYTES:
         raise IngestError("File is too large (max %d bytes)." % MAX_DOCUMENT_BYTES)
     fmt = _source_format(filename)
+
+    # .docx is a binary zip, not UTF-8 text — handle it before decoding.
+    if fmt == "docx":
+        return ParsedDocument(source_format="docx", text=_parse_docx(data))
+
     try:
         decoded = data.decode("utf-8")
     except UnicodeDecodeError as exc:

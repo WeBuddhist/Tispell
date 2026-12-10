@@ -53,7 +53,7 @@ describe("ReviewScreen", () => {
   it("shows the document, progress, and an inline diff of original vs suggestion", async () => {
     const { container } = renderScreen();
     expect(await screen.findByText("Test doc")).toBeInTheDocument();
-    expect(screen.getByText(/Segment 1 \/ 2/)).toBeInTheDocument();
+    expect(screen.getByText(/Sentence 1 \/ 2/)).toBeInTheDocument();
     // The suggestion is rendered with the changed span highlighted.
     expect(container.querySelector(".diff-ins") || container.querySelector(".diff-del")).toBeTruthy();
   });
@@ -63,7 +63,7 @@ describe("ReviewScreen", () => {
     const acceptBtn = await screen.findByRole("button", { name: /accept/i });
     fireEvent.click(acceptBtn);
     await waitFor(() => expect(submitReview).toHaveBeenCalledWith(1, { action: "accept" }));
-    expect(await screen.findByText(/Segment 2 \/ 2/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sentence 2 \/ 2/)).toBeInTheDocument();
   });
 
   it("supports single-key accept (a)", async () => {
@@ -106,8 +106,8 @@ describe("ReviewScreen", () => {
     renderScreen();
     const acceptBtn = await screen.findByRole("button", { name: /accept/i });
     fireEvent.click(acceptBtn); // now on segment 2
-    expect(await screen.findByText(/Segment 2 \/ 2/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sentence 2 \/ 2/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /previous/i }));
-    expect(await screen.findByText(/Segment 1 \/ 2/)).toBeInTheDocument();
+    expect(await screen.findByText(/Sentence 1 \/ 2/)).toBeInTheDocument();
   });
 });

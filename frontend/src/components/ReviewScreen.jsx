@@ -1,13 +1,12 @@
-// ReviewScreen (TICKET 09) — the main annotator screen.
+// ReviewScreen (TICKET 09, book view) — review a document in context.
 //
-// Review a document segment by segment against the real review API, fast and
-// keyboard-first:
-//   * a = accept the model's suggestion, e = edit, k = keep the original,
-//     f = flag (then 1/2/3 pick a reason), ← / → move between segments.
-//   * In edit mode: ⌘/Ctrl+Enter confirms, Esc cancels.
-// Each action POSTs to /api/segments/{id}/review and the screen auto-advances.
-// You can go back to a reviewed segment and change your answer (append-only on
-// the backend, so history is preserved).
+// The whole document is shown as flowing text so the annotator keeps the
+// surrounding context (which matters for a context-sensitive byT5 model). The
+// current sentence is highlighted; a sticky panel shows its model suggestion as
+// an inline diff and the four actions. We still save ONE review per sentence.
+//
+// Keyboard-first: a = accept, e = edit, k = keep, f = flag (1/2/3 reason),
+//   ← / → move between sentences, ⌘/Ctrl+Enter confirms an edit, Esc cancels.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getDocumentSegments, submitReview } from "../api/client";
@@ -19,14 +18,11 @@ const FLAG_REASONS = [
 ];
 
 // Char-level diff (LCS) of original vs suggestion, as runs of equal/del/ins.
-// Guarded against pathological sizes — segments are short, but be safe.
 function computeDiff(a, b) {
   if (a === b) return [{ type: "equal", text: a }];
   const n = a.length;
   const m = b.length;
-  if (n * m > 250000) {
-    return [{ type: "del", text: a }, { type: "ins", text: b }];
-  }
+  if (n * m > 250000) return [{ type: "del", text: a }, { type: "ins", text: b }];
   const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
@@ -54,11 +50,9 @@ function computeDiff(a, b) {
 function Suggestion({ parts }) {
   return (
     <span className="tib">
-      {parts
-        .filter((p) => p.type !== "del")
-        .map((p, i) =>
-          p.type === "ins" ? <ins key={i} className="diff-ins">{p.text}</ins> : <span key={i}>{p.text}</span>
-        )}
+      {parts.filter((p) => p.type !== "del").map((p, i) =>
+        p.type === "ins" ? <ins key={i} className="diff-ins">{p.text}</ins> : <span key={i}>{p.text}</span>
+      )}
     </span>
   );
 }
@@ -66,11 +60,9 @@ function Suggestion({ parts }) {
 function Original({ parts }) {
   return (
     <span className="tib">
-      {parts
-        .filter((p) => p.type !== "ins")
-        .map((p, i) =>
-          p.type === "del" ? <del key={i} className="diff-del">{p.text}</del> : <span key={i}>{p.text}</span>
-        )}
+      {parts.filter((p) => p.type !== "ins").map((p, i) =>
+        p.type === "del" ? <del key={i} className="diff-del">{p.text}</del> : <span key={i}>{p.text}</span>
+      )}
     </span>
   );
 }
@@ -86,6 +78,24 @@ function actionLabel(review) {
   }
 }
 
+// What a sentence reads as in the flowing book text: the human's golden text
+// once reviewed (so corrections show in context), else the original.
+function displayText(seg) {
+  if (seg.my_review && !seg.my_review.flagged) return seg.my_review.final_text;
+  return seg.original_text;
+}
+
+function segClass(seg, isCurrent) {
+  const parts = ["seg"];
+  if (isCurrent) parts.push("current");
+  if (seg.my_review) {
+    if (seg.my_review.flagged) parts.push("flagged");
+    else if (seg.my_review.action === "edit") parts.push("edited");
+    else parts.push("reviewed");
+  }
+  return parts.join(" ");
+}
+
 export default function ReviewScreen() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -99,6 +109,7 @@ export default function ReviewScreen() {
   const [editText, setEditText] = useState("");
   const [busy, setBusy] = useState(false);
   const editRef = useRef(null);
+  const currentRef = useRef(null);
 
   useEffect(() => {
     let alive = true;
@@ -108,7 +119,6 @@ export default function ReviewScreen() {
         if (!alive) return;
         setDoc(data.document);
         setSegments(data.segments);
-        // Resume at the first un-reviewed segment, if any.
         const firstUnreviewed = data.segments.findIndex((s) => !s.my_review);
         setIdx(firstUnreviewed >= 0 ? firstUnreviewed : 0);
       })
@@ -135,9 +145,7 @@ export default function ReviewScreen() {
   }, [segments]);
 
   const applyReview = useCallback((segmentId, review) => {
-    setSegments((segs) =>
-      segs.map((s) => (s.id === segmentId ? { ...s, my_review: review } : s))
-    );
+    setSegments((segs) => segs.map((s) => (s.id === segmentId ? { ...s, my_review: review } : s)));
   }, []);
 
   const send = useCallback(async (payload, advance = true) => {
@@ -148,7 +156,7 @@ export default function ReviewScreen() {
       const review = await submitReview(current.id, payload);
       applyReview(current.id, review);
       setMode("view");
-      if (advance && idx < (segments.length - 1)) setIdx(idx + 1);
+      if (advance && idx < segments.length - 1) setIdx(idx + 1);
     } catch (e) {
       setError(e?.message || "Could not save your review.");
     } finally {
@@ -158,19 +166,23 @@ export default function ReviewScreen() {
 
   const startEdit = useCallback(() => {
     if (!current) return;
-    const seed = current.my_review?.final_text ?? suggestion ?? current.original_text;
-    setEditText(seed);
+    setEditText(current.my_review?.final_text ?? suggestion ?? current.original_text);
     setMode("edit");
   }, [current, suggestion]);
 
   useEffect(() => {
-    if (mode === "edit" && editRef.current) {
-      editRef.current.focus();
-      editRef.current.select();
-    }
+    if (mode === "edit" && editRef.current) { editRef.current.focus(); editRef.current.select(); }
   }, [mode]);
 
-  // Keyboard-first control.
+  // Keep the highlighted sentence in view as you navigate. (Guarded: jsdom and
+  // some environments don't implement scrollIntoView.)
+  useEffect(() => {
+    const el = currentRef.current;
+    if (el && typeof el.scrollIntoView === "function") {
+      try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* no-op */ }
+    }
+  }, [idx]);
+
   useEffect(() => {
     function onKey(e) {
       if (!current) return;
@@ -193,8 +205,8 @@ export default function ReviewScreen() {
         case "k": case "K": e.preventDefault(); send({ action: "keep" }); break;
         case "e": case "E": e.preventDefault(); startEdit(); break;
         case "f": case "F": e.preventDefault(); setMode("flag"); break;
-        case "ArrowRight": e.preventDefault(); go(idx + 1); break;
-        case "ArrowLeft": e.preventDefault(); go(idx - 1); break;
+        case "ArrowRight": case "ArrowDown": e.preventDefault(); go(idx + 1); break;
+        case "ArrowLeft": case "ArrowUp": e.preventDefault(); go(idx - 1); break;
         default: break;
       }
     }
@@ -210,9 +222,7 @@ export default function ReviewScreen() {
       </main>
     );
   }
-  if (segments === null) {
-    return <main className="review-wrap"><div className="skeleton" /></main>;
-  }
+  if (segments === null) return <main className="review-wrap"><div className="skeleton" /></main>;
   if (segments.length === 0) {
     return (
       <main className="review-wrap">
@@ -225,13 +235,11 @@ export default function ReviewScreen() {
   const total = segments.length;
 
   return (
-    <main className="review-wrap">
+    <main className="review-wrap book">
       <header className="review-top">
         <button className="btn ghost sm" onClick={() => navigate("/")}>← Home</button>
         <div className="review-doc-title">{doc?.title}</div>
-        <div className="review-progress">
-          Segment {idx + 1} / {total} · {reviewedCount} reviewed
-        </div>
+        <div className="review-progress">Sentence {idx + 1} / {total} · {reviewedCount} reviewed</div>
       </header>
 
       <div className="review-track">
@@ -240,33 +248,49 @@ export default function ReviewScreen() {
 
       {error && <div className="banner error" role="alert">{error}</div>}
 
-      <section className="review-card card">
-        <div className="seg-label">Original</div>
-        <div className="seg-text"><Original parts={diff} /></div>
+      {/* The whole document, in reading order — context is always visible. */}
+      <div className="book-pane">
+        <p className="book-text tib">
+          {segments.map((s, i) => (
+            <span
+              key={s.id}
+              ref={i === idx ? currentRef : null}
+              className={segClass(s, i === idx)}
+              onClick={() => go(i)}
+              title={s.my_review ? actionLabel(s.my_review) : "Not yet reviewed"}
+            >
+              {displayText(s)}
+            </span>
+          ))}
+        </p>
+      </div>
 
-        <div className="seg-label">
-          Suggestion
+      {/* Sticky action panel for the current sentence. */}
+      <section className="review-panel card">
+        <div className="panel-head">
+          <span className="seg-label">Model suggestion</span>
           {current.confidence != null && (
-            <span className="confidence"> · {Math.round(current.confidence * 100)}% confident</span>
+            <span className="confidence">{Math.round(current.confidence * 100)}% confident</span>
+          )}
+          {current.my_review && <span className="seg-answered">✓ {actionLabel(current.my_review)}</span>}
+        </div>
+
+        <div className="panel-diff seg-text">
+          {hasChange ? (
+            <>
+              <Original parts={diff} />
+              <span className="diff-arrow">→</span>
+              <Suggestion parts={diff} />
+            </>
+          ) : (
+            <span className="tib muted">No change suggested — the sentence is already clean.</span>
           )}
         </div>
-        <div className="seg-text">
-          {hasChange ? <Suggestion parts={diff} /> : <span className="tib muted">No change suggested — same as original.</span>}
-        </div>
-
-        {current.my_review && (
-          <div className="seg-answered">✓ {actionLabel(current.my_review)}</div>
-        )}
 
         {mode === "edit" && (
           <div className="edit-box">
-            <textarea
-              ref={editRef}
-              className="tib edit-area"
-              value={editText}
-              onChange={(e) => setEditText(e.target.value)}
-              rows={2}
-            />
+            <textarea ref={editRef} className="tib edit-area" rows={2}
+              value={editText} onChange={(e) => setEditText(e.target.value)} />
             <div className="edit-actions">
               <button className="btn primary sm" disabled={busy || !editText.trim()}
                 onClick={() => editText.trim() && send({ action: "edit", final_text: editText })}>
@@ -279,7 +303,7 @@ export default function ReviewScreen() {
 
         {mode === "flag" && (
           <div className="flag-box">
-            <div className="flag-prompt">Flag this segment as…</div>
+            <div className="flag-prompt">Flag this sentence as…</div>
             <div className="flag-reasons">
               {FLAG_REASONS.map((r) => (
                 <button key={r.value} className="btn ghost sm" disabled={busy}
@@ -291,34 +315,30 @@ export default function ReviewScreen() {
             </div>
           </div>
         )}
+
+        {mode === "view" && (
+          <div className="review-actions">
+            <button className="btn primary" disabled={busy} onClick={() => send({ action: "accept" })}>
+              <kbd>A</kbd> Accept
+            </button>
+            <button className="btn" disabled={busy} onClick={startEdit}><kbd>E</kbd> Edit</button>
+            <button className="btn" disabled={busy} onClick={() => send({ action: "keep" })}>
+              <kbd>K</kbd> Keep original
+            </button>
+            <button className="btn" disabled={busy} onClick={() => setMode("flag")}><kbd>F</kbd> Flag</button>
+          </div>
+        )}
+
+        <nav className="review-nav">
+          <button className="btn ghost sm" disabled={idx === 0} onClick={() => go(idx - 1)}>
+            <kbd>←</kbd> Previous
+          </button>
+          <span className="legend">A accept · E edit · K keep · F flag · ← → move · click a sentence to jump</span>
+          <button className="btn ghost sm" disabled={idx === total - 1} onClick={() => go(idx + 1)}>
+            Next <kbd>→</kbd>
+          </button>
+        </nav>
       </section>
-
-      {mode === "view" && (
-        <div className="review-actions">
-          <button className="btn primary" disabled={busy} onClick={() => send({ action: "accept" })}>
-            <kbd>A</kbd> Accept
-          </button>
-          <button className="btn" disabled={busy} onClick={startEdit}>
-            <kbd>E</kbd> Edit
-          </button>
-          <button className="btn" disabled={busy} onClick={() => send({ action: "keep" })}>
-            <kbd>K</kbd> Keep original
-          </button>
-          <button className="btn" disabled={busy} onClick={() => setMode("flag")}>
-            <kbd>F</kbd> Flag
-          </button>
-        </div>
-      )}
-
-      <nav className="review-nav">
-        <button className="btn ghost sm" disabled={idx === 0} onClick={() => go(idx - 1)}>
-          <kbd>←</kbd> Previous
-        </button>
-        <span className="legend">A accept · E edit · K keep · F flag · ← → move</span>
-        <button className="btn ghost sm" disabled={idx === total - 1} onClick={() => go(idx + 1)}>
-          Next <kbd>→</kbd>
-        </button>
-      </nav>
     </main>
   );
 }
