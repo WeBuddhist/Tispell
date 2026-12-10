@@ -2,48 +2,34 @@
    Design tokens on :root with a dark-mode override, so the whole app reads as
    one system in both themes. Layout is plain fl/grid — no UI framework. */
 
+/* Off-white canvas with a deep maroon brand — warm, calm, and legible for long
+   reading sessions. A warm dark variant keeps dark-OS users coherent. */
 :root {
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-2: #f1f3f6;
-  --border: #e3e6eb;
-  --text: #1b1f27;
-  --text-muted: #5b6472;
-  --text-faint: #8a93a3;
-  --brand: #6b4ee6;
-  --brand-ink: #ffffff;
-  --brand-soft: #efeafd;
-  --accent: #178a5a;
-  --accent-soft: #e2f3ea;
-  --warn: #b4690e;
-  --warn-soft: #fbefdb;
-  --track: #e8ebf0;
-  --shadow: 0 1px 2px rgba(18, 22, 31, 0.04), 0 8px 24px rgba(18, 22, 31, 0.06);
+  --bg: #f7f3ee;
+  --surface: #fffdfa;
+  --surface-2: #f1eae0;
+  --border: #e5dccf;
+  --text: #2a211c;
+  --text-muted: #6d6159;
+  --text-faint: #9c9089;
+  --brand: #7d1f2e;
+  --brand-ink: #fffaf8;
+  --brand-soft: #f3e2e4;
+  --accent: #2f7d53;
+  --accent-soft: #e3f0e8;
+  --warn: #9a5a1a;
+  --warn-soft: #f7ead6;
+  --track: #ebe3d8;
+  --shadow: 0 1px 2px rgba(74, 44, 40, 0.05), 0 8px 24px rgba(74, 44, 40, 0.08);
   --radius: 14px;
   --radius-sm: 10px;
   --maxw: 960px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1116;
-    --surface: #171a21;
-    --surface-2: #1d212a;
-    --border: #2a2f3a;
-    --text: #e8ebf1;
-    --text-muted: #a3abba;
-    --text-faint: #717a8a;
-    --brand: #9c86ff;
-    --brand-ink: #15121f;
-    --brand-soft: #241f3a;
-    --accent: #45c98d;
-    --accent-soft: #15271f;
-    --warn: #e2a65a;
-    --warn-soft: #2a2114;
-    --track: #262b35;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
-  }
-}
+/* Off-white is the single, intended look — we do NOT auto-switch to a dark
+   theme on prefers-color-scheme, so the app always reads as the warm, calm
+   maroon-on-cream design regardless of the OS/browser setting. */
+:root { color-scheme: light; }
 
 * { box-sizing: border-box; }
 
@@ -87,7 +73,7 @@ body {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 55%, #4bc3ff));
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 60%, #c86a4e));
   color: var(--brand-ink);
   display: grid;
   place-items: center;
@@ -439,3 +425,105 @@ kbd {
   padding: 1px 5px;
   margin-right: 5px;
 }
+
+/* ---- Upload card (paste / file) ----------------------------------------- */
+.upload-card { padding: 1rem 1.25rem; }
+.upload-tabs { display: flex; gap: 4px; margin-bottom: 0.9rem; }
+.upload-tabs .tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.upload-tabs .tab.active { background: var(--brand-soft); color: var(--brand); }
+.upload-form { display: flex; flex-direction: column; gap: 10px; }
+.upload-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  resize: vertical;
+  line-height: 1.8;
+}
+.upload-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.text-input {
+  flex: 1 1 200px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+/* ---- Review: document / book view --------------------------------------- */
+.review-wrap.book {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 0;
+}
+.book-pane {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+}
+.book-text {
+  margin: 0;
+  line-height: 2.3;
+  font-size: 1.45rem;
+  color: var(--text);
+}
+.book-text .seg {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 1px;
+  transition: background 0.1s ease;
+}
+.book-text .seg:hover { background: var(--surface-2); }
+.book-text .seg.reviewed { border-bottom: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.book-text .seg.edited { border-bottom: 2px solid var(--accent); }
+.book-text .seg.flagged {
+  color: var(--warn);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--warn) 60%, transparent);
+}
+.book-text .seg.current {
+  background: var(--brand-soft);
+  box-shadow: inset 0 -2px 0 var(--brand);
+  border-radius: 4px;
+}
+.review-panel {
+  position: sticky;
+  bottom: 0;
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  box-shadow: 0 -6px 20px rgba(74, 44, 40, 0.07);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0.5rem;
+}
+.panel-head .seg-label { margin: 0; }
+.panel-head .seg-answered { margin: 0 0 0 auto; }
+.panel-diff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.diff-arrow { color: var(--text-faint); margin: 0 6px; font-size: 1.2rem; }

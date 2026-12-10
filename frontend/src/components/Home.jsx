@@ -139,6 +139,8 @@ export default function Home() {
   const [busyId, setBusyId] = useState(null);
 
   // Upload form state (any signed-in user can upload their own documents).
+  const [upMode, setUpMode] = useState("paste"); // paste | file
+  const [upText, setUpText] = useState("");
   const [upFile, setUpFile] = useState(null);
   const [upTitle, setUpTitle] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -182,15 +184,29 @@ export default function Home() {
   const onUpload = useCallback(
     async (e) => {
       e.preventDefault();
-      if (!upFile) {
-        setError("Choose a .txt or .json file to upload.");
-        return;
+      let file;
+      let title;
+      if (upMode === "paste") {
+        if (!upText.trim()) {
+          setError("Paste some Tibetan text to add a document.");
+          return;
+        }
+        title = upTitle.trim() || upText.trim().split("\n")[0].slice(0, 60) || "Pasted text";
+        // Pasted text rides the same upload path as a .txt file.
+        file = new File([upText], `${title}.txt`, { type: "text/plain" });
+      } else {
+        if (!upFile) {
+          setError("Choose a .txt, .docx or .json file to upload.");
+          return;
+        }
+        file = upFile;
+        title = upTitle.trim() || upFile.name.replace(/\.[^.]+$/, "");
       }
       setUploading(true);
       setError(null);
       try {
-        const title = upTitle.trim() || upFile.name.replace(/\.[^.]+$/, "");
-        await uploadDocument(upFile, title);
+        await uploadDocument(file, title);
+        setUpText("");
         setUpFile(null);
         setUpTitle("");
         const input = document.getElementById("upload-file");
@@ -202,7 +218,7 @@ export default function Home() {
         setUploading(false);
       }
     },
-    [upFile, upTitle, load]
+    [upMode, upText, upFile, upTitle, load]
   );
 
   const onClaim = useCallback(
@@ -275,38 +291,62 @@ export default function Home() {
         {error && <div className="banner error" role="alert">{error}</div>}
 
         <section className="section" aria-label="upload">
-          <div className="card" style={{ padding: "1rem 1.25rem" }}>
-            <form
-              onSubmit={onUpload}
-              style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}
-            >
-              <input
-                id="upload-file"
-                type="file"
-                accept=".txt,.json"
-                onChange={(e) => setUpFile(e.target.files?.[0] || null)}
-              />
-              <input
-                type="text"
-                placeholder="Title (optional)"
-                value={upTitle}
-                onChange={(e) => setUpTitle(e.target.value)}
-                style={{
-                  flex: "1 1 180px",
-                  padding: "8px 10px",
-                  borderRadius: 8,
-                  border: "1px solid var(--border, #333)",
-                  background: "transparent",
-                  color: "inherit",
-                }}
-              />
-              <button className="btn primary sm" type="submit" disabled={uploading}>
-                {uploading ? "Uploading…" : "Upload document"}
+          <div className="card upload-card">
+            <div className="upload-tabs" role="tablist">
+              <button
+                role="tab"
+                aria-selected={upMode === "paste"}
+                className={"tab" + (upMode === "paste" ? " active" : "")}
+                onClick={() => setUpMode("paste")}
+              >
+                Paste text
               </button>
+              <button
+                role="tab"
+                aria-selected={upMode === "file"}
+                className={"tab" + (upMode === "file" ? " active" : "")}
+                onClick={() => setUpMode("file")}
+              >
+                Upload a file
+              </button>
+            </div>
+
+            <form onSubmit={onUpload} className="upload-form">
+              {upMode === "paste" ? (
+                <textarea
+                  className="tib upload-textarea"
+                  placeholder="Paste your Tibetan text here…"
+                  value={upText}
+                  onChange={(e) => setUpText(e.target.value)}
+                  rows={4}
+                />
+              ) : (
+                <input
+                  id="upload-file"
+                  type="file"
+                  accept=".txt,.docx,.json"
+                  onChange={(e) => setUpFile(e.target.files?.[0] || null)}
+                />
+              )}
+
+              <div className="upload-row">
+                <input
+                  type="text"
+                  className="text-input"
+                  placeholder="Title (optional)"
+                  value={upTitle}
+                  onChange={(e) => setUpTitle(e.target.value)}
+                />
+                <button className="btn primary sm" type="submit" disabled={uploading}>
+                  {uploading ? "Adding…" : "Add document"}
+                </button>
+              </div>
             </form>
-            <div className="doc-meta" style={{ marginTop: 8 }}>
-              Upload a Tibetan <code>.txt</code> or <code>.json</code> file — it's private to
-              you, and the model prepares suggestions for you to review.
+
+            <div className="doc-meta">
+              {upMode === "paste"
+                ? "Paste Tibetan text — it's private to you, and the model prepares suggestions for you to review."
+                : "Upload a Tibetan .txt, .docx or .json file — it's private to you, and the model prepares suggestions for you to review."}
             </div>
           </div>
         </section>
