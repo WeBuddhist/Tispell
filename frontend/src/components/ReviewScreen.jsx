@@ -9,7 +9,10 @@
 //   ← / → move between sentences, ⌘/Ctrl+Enter confirms an edit, Esc cancels.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { getDocumentSegments, submitReview } from "../api/client";
+import {
+  getDocumentSegments, submitReview,
+  getRecombined, fetchExportJsonl, downloadText,
+} from "../api/client";
 
 const FLAG_REASONS = [
   { key: "1", value: "not-tibetan", label: "Not Tibetan" },
@@ -164,6 +167,27 @@ export default function ReviewScreen() {
     }
   }, [current, busy, idx, segments, applyReview]);
 
+  const slug = (doc?.title || "document").replace(/[^\wༀ-࿿-]+/g, "_").slice(0, 60) || "document";
+
+  const onExportText = useCallback(async () => {
+    try {
+      const data = await getRecombined(docId);
+      downloadText(`${slug}.txt`, data.text);
+    } catch (e) {
+      setError(e?.message || "Could not build the corrected text.");
+    }
+  }, [docId, slug]);
+
+  const onExportJsonl = useCallback(async () => {
+    try {
+      const text = await fetchExportJsonl(docId);
+      if (!text.trim()) { setError("Nothing reviewed yet to export."); return; }
+      downloadText(`${slug}.jsonl`, text, "application/x-ndjson");
+    } catch (e) {
+      setError(e?.message || "Could not export the reviewed data.");
+    }
+  }, [docId, slug]);
+
   const startEdit = useCallback(() => {
     if (!current) return;
     setEditText(current.my_review?.final_text ?? suggestion ?? current.original_text);
@@ -240,6 +264,14 @@ export default function ReviewScreen() {
         <button className="btn ghost sm" onClick={() => navigate("/")}>← Home</button>
         <div className="review-doc-title">{doc?.title}</div>
         <div className="review-progress">Sentence {idx + 1} / {total} · {reviewedCount} reviewed</div>
+        <div className="review-export">
+          <button className="btn ghost sm" onClick={onExportText} title="Download the corrected document as text">
+            ⤓ Corrected text
+          </button>
+          <button className="btn ghost sm" onClick={onExportJsonl} title="Download the reviewed data as JSONL training pairs">
+            ⤓ JSONL
+          </button>
+        </div>
       </header>
 
       <div className="review-track">

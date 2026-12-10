@@ -8,10 +8,16 @@ import ReviewScreen from "../components/ReviewScreen";
 let segmentsData;
 const getDocumentSegments = vi.fn();
 const submitReview = vi.fn();
+const getRecombined = vi.fn();
+const fetchExportJsonl = vi.fn();
+const downloadText = vi.fn();
 
 vi.mock("../api/client", () => ({
   getDocumentSegments: (...a) => getDocumentSegments(...a),
   submitReview: (...a) => submitReview(...a),
+  getRecombined: (...a) => getRecombined(...a),
+  fetchExportJsonl: (...a) => fetchExportJsonl(...a),
+  downloadText: (...a) => downloadText(...a),
 }));
 
 function seg(overrides = {}) {
@@ -37,6 +43,9 @@ beforeEach(() => {
     Promise.resolve({ id: 99, segment_id: id, action: payload.action === "keep" ? "reject" : payload.action,
       final_text: payload.final_text || "", flagged: payload.action === "flag", flag_reason: payload.flag_reason || null })
   );
+  getRecombined.mockReset().mockResolvedValue({ document_id: 1, title: "Test doc", text: "corrected" });
+  fetchExportJsonl.mockReset().mockResolvedValue('{"segment_id":1}\n');
+  downloadText.mockReset();
 });
 
 afterEach(() => vi.clearAllMocks());
@@ -109,5 +118,21 @@ describe("ReviewScreen", () => {
     expect(await screen.findByText(/Sentence 2 \/ 2/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /previous/i }));
     expect(await screen.findByText(/Sentence 1 \/ 2/)).toBeInTheDocument();
+  });
+
+  it("exports the corrected text", async () => {
+    renderScreen();
+    fireEvent.click(await screen.findByRole("button", { name: /corrected text/i }));
+    await waitFor(() => expect(getRecombined).toHaveBeenCalledWith("1"));
+    await waitFor(() => expect(downloadText).toHaveBeenCalled());
+  });
+
+  it("exports the reviewed data as JSONL", async () => {
+    renderScreen();
+    fireEvent.click(await screen.findByRole("button", { name: /jsonl/i }));
+    await waitFor(() => expect(fetchExportJsonl).toHaveBeenCalledWith("1"));
+    await waitFor(() =>
+      expect(downloadText).toHaveBeenCalledWith(expect.stringMatching(/\.jsonl$/), expect.any(String), expect.any(String))
+    );
   });
 });

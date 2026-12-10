@@ -527,3 +527,8 @@ kbd {
   gap: 4px 6px;
 }
 .diff-arrow { color: var(--text-faint); margin: 0 6px; font-size: 1.2rem; }
+
+/* ---- Export controls ---------------------------------------------------- */
+.review-top { flex-wrap: wrap; }
+.review-export { display: flex; gap: 6px; }
+.home-export { margin: 0.25rem 0 1rem; }
